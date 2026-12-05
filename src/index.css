@@ -465,6 +465,11 @@ em{font-weight:300}
 .header-actions{display:flex;align-items:center;gap:22px}
 .lang-switch{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-family:var(--sans);font-size:9px;letter-spacing:1.6px;text-transform:uppercase;opacity:.9;transition:opacity .3s}
 .lang-switch:hover{opacity:1}
+.header-gift{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border:1px solid currentColor;font-family:var(--sans);font-size:9px;letter-spacing:1.45px;text-transform:uppercase;white-space:nowrap;transition:background .3s,color .3s}
+.header-gift:hover{background:var(--cream);color:var(--wine)}
+.is-scrolled .header-gift:hover{background:var(--wine);color:var(--cream)}
+@media(max-width:1200px){.header-gift{font-size:8px;letter-spacing:1px;padding:0 12px}}
+@media(max-width:700px){.header-gift{display:none}}
 .mobile-menu-lang{display:inline-flex;align-items:center;gap:9px;margin-top:14px;min-height:44px;font-family:var(--sans);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--wine)}
 .legal-page>header{position:relative;align-items:center}
 .legal-lang{position:absolute;right:32px;font-family:var(--sans);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:12px 0}
