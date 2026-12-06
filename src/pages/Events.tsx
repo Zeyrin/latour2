@@ -10,6 +10,7 @@ import { guidesIndexPaths } from '../lib/guides'
 import { LangContext, paths, type Lang } from '../lib/i18n'
 import { parisToday } from '../lib/pricing'
 import { ui } from '../lib/ui'
+import { track } from '../lib/track'
 import '../events.css'
 
 const FORM_ID = 'devis'
@@ -65,6 +66,7 @@ function QuoteForm({ lang }: { lang: Lang }) {
         }),
       })
       if (!response.ok) throw new Error(String(response.status))
+      track('quote_sent', { type, participants: Number(field('participants')) || 0, lang })
       setStatus('sent')
     } catch (cause) {
       setStatus('idle')

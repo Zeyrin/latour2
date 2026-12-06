@@ -6,6 +6,7 @@ import { locales, paths, useLang, type Lang } from '../lib/i18n'
 import { bookingUi, payUi } from '../lib/ui'
 import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote } from '../lib/pricing'
 import { AvailabilityCalendar } from './AvailabilityCalendar'
+import { track } from '../lib/track'
 import { addDays, freeResource, isBooked, nightsBetween, type AvailabilityBlock } from '../lib/availability'
 
 interface BookingFormProps {
@@ -138,9 +139,18 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
       if (linkDatesOk && result && !freeResource(result, resourcesFor(initialUniverse, initialSuite ?? ''), initialArrival, initialDeparture || addDays(initialArrival, 1))) changeDates('', '')
     })
     void loadOnlineBooking().then((enabled) => { if (active) setOnlineOff(!enabled) })
+    track('booking_open', { universe: initialUniverse ?? 'choix', suite: initialSuite || 'aucune', page: window.location.pathname, lang })
     return () => { active = false }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au chargement du formulaire
   }, [])
+
+  // Statistiques : une fois par ouverture du formulaire, quand les dates du séjour sont choisies.
+  const datesTracked = useRef(false)
+  useEffect(() => {
+    if (!online || !arrival || !departure || datesTracked.current) return
+    datesTracked.current = true
+    track('booking_dates', { suite: suite || 'aucune', nights, lang })
+  }, [online, arrival, departure, suite, nights, lang])
 
   async function refreshAvailability() {
     const result = await loadAvailability()
@@ -195,6 +205,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
       })
       const body = await response.json().catch(() => ({})) as { url?: string; error?: string }
       if (response.ok && body.url) {
+        track('checkout_start', { suite, nights, guests: Number(values.get('guests')), amount: currentQuote ? Math.round(currentQuote.total / 100) : 0, lang })
         window.location.assign(body.url)
         return
       }
@@ -202,6 +213,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         changeDates('', '')
         void refreshAvailability()
       }
+      track('checkout_error', { suite, error: body.error ?? String(response.status), lang })
       setPayError(p.errors[body.error ?? ''] ?? p.errors.default)
     } catch {
       setPayError(p.errors.default)
