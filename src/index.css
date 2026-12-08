@@ -767,3 +767,11 @@ em{font-weight:300}
 .consent-note{margin:18px 0 0}
 .consent-note a{color:inherit;text-decoration:underline}
 .home-book-bar{display:none}
+
+/* Crédit développeur, discret, sous le pied de page */
+.dev-credit{margin-top:18px;font-family:var(--sans);font-size:8px;letter-spacing:.5px;color:#71685c;text-align:center}
+.dev-credit a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.dev-credit a:hover{color:var(--wine)}
+.suite-footer .dev-credit{margin-top:26px;color:#c7ada1}
+.suite-footer .dev-credit a:hover{color:#fff}
+@media (max-width:640px){.dev-credit{font-size:9px}.dev-credit a{display:inline-flex;align-items:center;min-height:44px}.dev-credit{margin-top:6px}}
