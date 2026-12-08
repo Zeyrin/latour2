@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Globe, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
+import { DevCredit } from '../components/DevCredit'
 import { BookingForm } from '../components/BookingForm'
 import { Modal } from '../components/Modal'
 import { Picture } from '../components/Picture'
@@ -207,6 +208,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
             <address>{contact.address}, {contact.locality}<br /><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a> · <a href={`mailto:${contact.email}`}>{contact.email}</a></address>
             <div className="suite-footer-links"><Link to={paths.home[lang]}>{t.homeKeywordLink}</Link><Link to={guidesIndexPaths[lang]}>{t.guidesLink}</Link><a href={GIFT_URL} target="_blank" rel="noopener" aria-label={`${t.footerGift} ${ui[lang].newWindow}`}>{t.footerGift}</a><Link to={paths.legal[lang]}>{t.legal}</Link><Link to={paths.privacy[lang]}>{t.privacy}</Link></div>
           </div>
+          <DevCredit lang={lang} className="page-width" />
         </footer>
 
         {booking && <Modal title={t.bookingModal} onClose={() => { setBooking(false); setLink(null) }} className="content-modal booking-modal"><BookingForm initialUniverse="suites" initialSuite={id} initialArrival={link?.arrival} initialDeparture={link?.departure} initialGuests={link?.guests} /></Modal>}

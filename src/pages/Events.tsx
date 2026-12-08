@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Globe, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
+import { DevCredit } from '../components/DevCredit'
 import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
 import { GIFT_URL, SITE_URL, contact } from '../lib/content'
@@ -225,6 +226,7 @@ export function EventsPage({ lang = 'fr' }: { lang?: Lang }) {
             <address>{contact.address}, {contact.locality}<br /><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a> · <a href={`mailto:${contact.email}`}>{contact.email}</a></address>
             <div className="suite-footer-links"><Link to={paths.home[lang]}>{u.homeKeywordLink}</Link><Link to={guidesIndexPaths[lang]}>{u.guidesLink}</Link><a href={GIFT_URL} target="_blank" rel="noopener" aria-label={`${u.footerGift} ${ui[lang].newWindow}`}>{u.footerGift}</a><Link to={paths.legal[lang]}>{u.legal}</Link><Link to={paths.privacy[lang]}>{u.privacy}</Link></div>
           </div>
+          <DevCredit lang={lang} className="page-width" />
         </footer>
       </div>
     </LangContext.Provider>
