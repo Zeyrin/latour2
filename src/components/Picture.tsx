@@ -6,6 +6,11 @@ interface PictureProps {
   sizes?: string
 }
 
+/**
+ * Chaque image existe en trois tailles : `nom-small.webp` (640 px de large), `nom-medium.webp` (1200 px, seulement si
+ * l'original est plus large) et `nom.webp`. Le navigateur choisit selon la largeur affichée et la densité de l'écran.
+ */
+
 /** Dimensions réelles des grandes images de public/images (largeur, hauteur) : width/height évitent les décalages de mise en page. */
 const imageSizes: Record<string, [number, number]> = {
   'chateau-panorama': [1920, 1280],
@@ -23,7 +28,7 @@ export function Picture({ name, alt, className = '', priority = false, sizes = '
   return <img
     className={className}
     src={`/images/${name}.webp`}
-    srcSet={`/images/${name}-small.webp 640w, /images/${name}.webp ${width}w`}
+    srcSet={`/images/${name}-small.webp 640w, ${width > 1200 ? `/images/${name}-medium.webp 1200w, ` : ''}/images/${name}.webp ${width}w`}
     sizes={sizes}
     width={width}
     height={height}
