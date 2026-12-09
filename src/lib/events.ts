@@ -41,7 +41,7 @@ export const eventsText = {
       { image: 'parc', title: 'Le parc', alt: 'L’allée de cyprès du parc sous un ciel pommelé', text: 'Allées de cyprès, étang et vignes alentour : pour respirer entre deux séances ou se retrouver en plein air.' },
       { image: 'domaine-vignes-aube', title: 'Les vignes', alt: 'L’aube rose au-dessus des vignes dans la brume', text: 'Le domaine est entouré de vignes, à dix minutes de Saint-Émilion : de quoi prévoir une balade ou une visite de chai.' },
       { image: 'spa-piscine', title: 'Le Spa TerreHappy®', alt: 'Le bassin du spa dans une cour intime aux murs de pierre, à la tombée du jour', text: 'Piscine chauffée, hammam et bain à remous, privatisés pour votre groupe, avec soins sur demande.' },
-      { image: 'suite-bain', title: 'Les cinq suites', alt: 'Une suite du château, son lit et son bain à remous éclairé aux bougies', text: `Jusqu’à ${BEDS_ON_SITE} personnes dorment sur place, dans cinq suites avec cheminée et bain à remous privé. Le petit-déjeuner est servi au château.` },
+      { image: 'suite-bain', title: 'Les cinq suites', alt: 'Une suite du château, son lit et son bain à remous éclairé aux bougies', text: `Jusqu’à ${BEDS_ON_SITE} personnes dorment sur place, dans cinq suites avec cheminée, bain à remous ou sauna privé. Le petit-déjeuner est servi au château.` },
     ] as Place[],
     stepsEyebrow: 'Comment ça se passe',
     steps: [
@@ -114,7 +114,7 @@ export const eventsText = {
       { image: 'parc', title: 'The park', alt: 'The cypress avenue of the park under a dappled sky', text: 'Cypress avenues, a pond and vines all around: fresh air between two sessions, or a gathering outdoors.' },
       { image: 'domaine-vignes-aube', title: 'The vines', alt: 'The pink dawn sky above misty vineyards', text: 'The estate is surrounded by vineyards, ten minutes from Saint-Émilion: room for a walk or a winery visit.' },
       { image: 'spa-piscine', title: 'Spa TerreHappy®', alt: 'The spa pool in an intimate stone-walled courtyard at dusk', text: 'Heated pool, hammam and whirlpool bath, reserved for your group, with treatments on request.' },
-      { image: 'suite-bain', title: 'The five suites', alt: 'A château suite, its bed and candlelit whirlpool bath', text: `Up to ${BEDS_ON_SITE} guests can stay on site, in five suites, each with a fireplace and a private hot tub. Breakfast is served at the château.` },
+      { image: 'suite-bain', title: 'The five suites', alt: 'A château suite, its bed and candlelit whirlpool bath', text: `Up to ${BEDS_ON_SITE} guests can stay on site, in five suites, each with a fireplace and a private hot tub or sauna. Breakfast is served at the château.` },
     ] as Place[],
     stepsEyebrow: 'How it works',
     steps: [
