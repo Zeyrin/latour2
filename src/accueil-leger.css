@@ -99,3 +99,32 @@
   .closing-content>p:not(.eyebrow){display:none}
   .closing-section{padding-top:52px}
 }
+
+/* 01 Les suites : même en-tête que 02 Spa et 03 Séminaires (plus de pastille ronde ni de puces). */
+.showcase-head{align-items:end}
+.showcase-copy{padding:0}
+.showcase-copy h2{margin-bottom:0}
+.showcase-head .showcase-copy h2 em{display:inline;color:inherit}
+.showcase-intro>p{font-size:18px;line-height:1.65}
+.showcase-intro .chapter-features{margin:20px 0 0}
+.showcase-intro .chapter-features li{padding:0;border-radius:0;background:none;color:inherit;font-size:8px;letter-spacing:1px}
+
+/* Suites → Spa : le passage du clair au bordeaux se fait en fondu au lieu d'une coupure nette. */
+.showcase{padding-bottom:0}
+/* La photo du spa fait le pont : elle commence sur le fond clair des suites et descend dans le bordeaux. */
+.chapter-spa{background:linear-gradient(180deg,#f2ede4 0,#f2ede4 190px,var(--wine) 190px);padding-top:30px}
+.chapter-spa .chapter-inner{align-items:start}
+.chapter-spa .chapter-copy{padding-top:220px}
+.chapter-spa .chapter-copy>p:not(.eyebrow)~p:not(.eyebrow){display:none}
+.showcase-copy{grid-row:auto!important}
+
+@media(max-width:700px){
+  .showcase{padding-top:44px}
+  .showcase-copy .eyebrow{margin-bottom:18px}
+  .showcase-head .showcase-copy h2{font-size:36px;line-height:1.12;letter-spacing:-1.2px}
+  .showcase-intro .chapter-features{margin-top:0}
+  .showcase-intro .chapter-features li{font-size:10px;letter-spacing:.6px}
+  /* Sur téléphone, la photo du spa fait le pont : à cheval entre le clair et le bordeaux. */
+  .chapter-spa{background:linear-gradient(180deg,#f2ede4 0,#f2ede4 170px,var(--wine) 170px);padding-top:40px}
+  .chapter-spa .chapter-copy{padding-top:0}
+}

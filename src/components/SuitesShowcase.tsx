@@ -29,11 +29,14 @@ export function SuitesShowcase({ universe, lang }: { universe: Universe; lang: L
     <section className="showcase" id="suites" aria-labelledby="heading-suites">
       <div className="page-width" id="les-suites">
         <div className="showcase-head">
-          <p className="showcase-pill"><span>{universe.number}</span>{universe.label}</p>
-          <h2 id="heading-suites">{universe.heading[0]} <em>{universe.heading[1]}</em></h2>
+          {/* Même en-tête que les chapitres 02 (spa) et 03 (séminaires) : numéro | libellé, titre sur deux lignes, points. */}
+          <div className="chapter-copy showcase-copy">
+            <p className="eyebrow"><span className="chapter-number">{universe.number}</span>{universe.label}</p>
+            <h2 id="heading-suites">{universe.heading[0]}<br /><em>{universe.heading[1]}</em></h2>
+          </div>
           <div className="showcase-intro">
             <p>{universe.description} {universe.detail}</p>
-            <ul>{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+            <ul className="chapter-features">{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </div>
         </div>
 
