@@ -1,7 +1,7 @@
 import type { Lang } from './i18n'
 
 /**
- * Avis Google affichés sur l'accueil (extraits fidèles, coupures marquées « […] »).
+ * Avis Google affichés sur l'accueil (extraits fidèles au texte publié, coupures marquées « […] »).
  * `lang` : langue dans laquelle l'avis a été écrit. Dans l'autre langue, le texte est une traduction,
  * signalée comme telle sous l'avis.
  */
@@ -30,8 +30,7 @@ export const reviews: Review[] = [
     lang: 'fr',
     context: { fr: 'Spa entre amies · octobre', en: 'Spa with friends · October' },
     text: {
-      // TODO : remplacer par le texte original de l'avis Google (ici retraduit depuis la traduction anglaise de Google).
-      fr: 'Un accueil 100 % personnalisé dans un cadre intime et chaleureux. Corinne maîtrise l’art de recevoir […] Nous avons été chouchoutées toute une matinée d’automne : soins, bains, massages et hammam.',
+      fr: 'Un accueil 100 % sur mesure, dans un endroit intime et cocooning à la fois. Corinne maîtrise l’art de recevoir et l’envie de faire plaisir […] Nous nous sommes laissées guider tout le long d’une matinée d’automne entre soins, bains, massage et hammam.',
       en: 'A 100% personalized welcome in an intimate and cozy setting. Corinne has mastered the art of hospitality […] We were completely pampered throughout an autumn morning, enjoying treatments, baths, massages, and a hammam.',
     },
   },
@@ -41,8 +40,7 @@ export const reviews: Review[] = [
     lang: 'fr',
     context: { fr: 'Cottage Bois · juillet', en: 'Cottage Bois · July' },
     text: {
-      // TODO : remplacer par le texte original de l'avis Google (ici retraduit depuis la traduction anglaise de Google).
-      fr: 'Nous avons passé deux nuits dans le Cottage Bois pour un week-end en amoureux. Nous sommes repartis avec l’envie de revenir : je crois que cela résume à lui seul notre séjour.',
+      fr: 'Nous avons eu l’occasion de passer 2 nuits dans le Cottage Bois, pour un week-end en amoureux. Nous sommes partis du lieu avec l’envie d’y revenir, il me semble que seule cette phrase pourrait suffire pour commenter notre expérience.',
       en: 'We had the opportunity to spend two nights in the Cottage Bois for a romantic weekend getaway. We left wanting to return; I think that alone sums up our experience.',
     },
   },
