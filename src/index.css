@@ -767,3 +767,22 @@ em{font-weight:300}
 .consent-note{margin:18px 0 0}
 .consent-note a{color:inherit;text-decoration:underline}
 .home-book-bar{display:none}
+
+/* Avis clients (Google) */
+.reviews-section{background:var(--sand)}
+.reviews-heading h2{font-size:clamp(38px,4vw,58px);line-height:1.05;letter-spacing:-1.4px;font-weight:300}
+.reviews-heading h2 em{font-style:italic}
+.reviews-score{display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--wine);padding-bottom:6px}
+.reviews-score svg{color:var(--gold)}
+.reviews-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.review-card figure{height:100%;display:flex;flex-direction:column;gap:20px;margin:0;padding:34px 32px 30px;background:var(--cream);border-top:1px solid var(--wine)}
+.review-stars{display:flex;gap:4px;color:var(--gold)}
+.review-card blockquote{flex:1;margin:0}
+.review-card blockquote p{font-size:19px;line-height:1.6;font-weight:300;color:#4d4540;text-wrap:pretty}
+.review-card figcaption{display:flex;flex-direction:column;gap:4px;padding-top:18px;border-top:1px solid var(--hairline)}
+.review-card figcaption strong{font-size:21px;font-weight:400;color:var(--wine)}
+.review-card figcaption span,.review-card figcaption small{font-family:var(--sans);font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:var(--stone)}
+.review-card figcaption small{letter-spacing:.6px;text-transform:none;font-size:11px;opacity:.8}
+.reviews-all{margin-top:26px}
+@media(max-width:1000px){.reviews-grid{grid-template-columns:1fr;gap:16px}.review-card figure{padding:28px 24px 24px}}
+@media(max-width:700px){.reviews-heading{flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:28px}.reviews-heading h2{font-size:38px}.reviews-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--gutter,22px) * -1);padding-inline:var(--gutter,22px);scroll-padding-inline:var(--gutter,22px);scrollbar-width:none}.reviews-grid::-webkit-scrollbar{display:none}.review-card{scroll-snap-align:start}.review-card blockquote p{font-size:17px}}

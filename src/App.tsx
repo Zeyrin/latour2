@@ -10,6 +10,7 @@ import { Picture } from './components/Picture'
 import { BookingForm } from './components/BookingForm'
 import { Seo } from './components/Seo'
 import { MomentNotice } from './components/MomentNotice'
+import { Reviews } from './components/Reviews'
 import { SuitesShowcase } from './components/SuitesShowcase'
 import { PracticalInfo } from './components/PracticalInfo'
 import { faqItems } from './lib/faq'
@@ -278,6 +279,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
           {universe.id === 'spa' && <Chapter universe={universe} caption={t.photoCaption} href={spaUrl('chapitre', lang)} external newWindow={t.newWindow} />}
           {universe.id === 'evenements' && <Chapter universe={universe} caption={t.photoCaption} href={eventsPaths[lang]} newWindow={t.newWindow} />}
         </Fragment>)}</div>
+
+        <Reviews lang={lang} />
 
         <section className="escapes-section section-space" id="echappees" aria-labelledby="escapes-heading"><div className="page-width">
           <Reveal className="section-heading"><div><p className="eyebrow">{t.escapesEyebrow}</p><h2 id="escapes-heading">{t.escapesTitle[0]} <em>{t.escapesTitle[1]}</em></h2></div><p className="section-intro">{t.escapesIntro[0]}{' '}<br />{t.escapesIntro[1]}</p></Reveal>
