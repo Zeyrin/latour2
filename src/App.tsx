@@ -120,6 +120,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
   const galleryFilterIds = (['tous', 'domaine', 'suites', 'evenements'] as GalleryFilter[]).filter((id) => id === 'tous' || gallery.some((photo) => photo.category === id))
   const filteredPhotos = gallery.filter((photo) => filter === 'tous' || photo.category === filter)
   const GALLERY_PREVIEW = 9
+  /** Sur téléphone, l'aperçu s'arrête à 6 photos (accueil-leger.css). */
+  const GALLERY_PREVIEW_MOBILE = 6
   const visiblePhotos = galleryExpanded ? filteredPhotos : filteredPhotos.slice(0, GALLERY_PREVIEW)
   const photoSrc = (photo: GalleryPhoto) => photo.src ?? `/images/${photo.image}.webp`
   const showPhoto = (step: number) => setLightbox((current) => current && { ...current, index: (current.index + step + current.photos.length) % current.photos.length })
@@ -183,13 +185,14 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
       if (lenisRef.current) lenisRef.current.scrollTo(target, { force: true })
       else target.scrollIntoView({ behavior: 'auto' })
       window.history.replaceState(null, '', `#${id}`)
+      // « Tarifs & infos pratiques » : le bloc replié s'ouvre (voir PracticalInfo).
+      if (id === 'infos') window.dispatchEvent(new HashChangeEvent('hashchange'))
     }, 80)
   }
 
   /** Liens externes : Spa TerreHappy® (spaterrehappy.fr) et boutique de cartes cadeaux Secretbox. */
   const externalProps = (label: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${label} ${t.newWindow}` })
   const spaLink = (className: string, label: string, placement: string) => <a className={className} href={spaUrl(placement, lang)} {...externalProps(label)}>{label}<ArrowUpRight size={16} strokeWidth={1.25} /></a>
-  const giftLink = (className: string, label: string, size = 17) => <a className={className} href={GIFT_URL} {...externalProps(label)}>{label}<ArrowUpRight size={size} strokeWidth={1.25} /></a>
 
   return (
     <LangContext.Provider value={lang}>
@@ -283,7 +286,6 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
         <section className="escapes-section section-space" id="echappees" aria-labelledby="escapes-heading"><div className="page-width">
           <Reveal className="section-heading"><div><p className="eyebrow">{t.escapesEyebrow}</p><h2 id="escapes-heading">{t.escapesTitle[0]} <em>{t.escapesTitle[1]}</em></h2></div><p className="section-intro">{t.escapesIntro[0]}{' '}<br />{t.escapesIntro[1]}</p></Reveal>
           <div className="escape-grid">{escapes[lang].map((escape, index) => <Reveal key={escape.id} delay={index * 0.1}>{(() => { const content = <><div className="escape-image"><Picture name={escape.image} alt={escape.alt} sizes="(max-width: 700px) 100vw, 33vw" /><span className="escape-image-arrow"><ArrowUpRight size={20} strokeWidth={1.25} /></span></div><div className="escape-card-content"><p className="eyebrow">{escape.label}</p><h3>{escape.title}</h3><p>{escape.text}</p><span className="text-link">{escape.href ? t.spaSite : t.composeEscape} <ArrowRight size={16} strokeWidth={1.25} /></span></div></>; return escape.href ? <a className="escape-card" href={escape.href} {...externalProps(`${escape.title} — ${t.spaSite}`)}>{content}</a> : <button className="escape-card" onClick={() => setModal({ type: 'escape', id: escape.id })}>{content}</button> })()}</Reveal>)}</div>
-          <Reveal className="gift-note"><span>{t.gift[0]} <em>{t.gift[1]}</em></span>{giftLink('text-link', t.giftCta)}</Reveal>
         </div></section>
 
         <section className="interlude" aria-label={t.interludeLabel}><Picture name="chateau-panorama" alt={t.interludeAlt} sizes="100vw" /><div className="interlude-shade" /><Reveal className="interlude-content"><p className="eyebrow">{t.interludeEyebrow}</p><p className="interlude-quote">{t.interludeQuote[0]}{' '}<br />{t.interludeQuote[1]} <em>{t.interludeQuote[2]}</em></p><span className="interlude-line" /></Reveal></section>
@@ -291,8 +293,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
         <section className="gallery-section section-space" id="galerie" aria-labelledby="gallery-heading"><div className="page-width">
           <Reveal className="gallery-heading"><p className="eyebrow">{t.galleryEyebrow}</p><h2 id="gallery-heading">{t.galleryTitle[0]} <em>{t.galleryTitle[1]}</em></h2><p>{t.galleryIntro}</p></Reveal>
           <div className="gallery-filters" aria-label={t.galleryFilterLabel}>{galleryFilterIds.map((id) => <button key={id} className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)} aria-pressed={filter === id}>{t.galleryFilters[id]}{filter === id && <motion.span className="filter-underline" layoutId="gallery-filter" transition={{ duration: 0.4 }} />}</button>)}</div>
-          <motion.div layout className={`gallery-grid ${filter !== 'tous' ? 'is-filtered' : ''}`}><AnimatePresence mode="popLayout">{visiblePhotos.map((photo, index) => <motion.button layout key={photo.id} className="gallery-photo" onClick={() => setLightbox({ index, photos: visiblePhotos.map((item) => ({ id: item.id, src: photoSrc(item), alt: item.alt, title: item.title })) })} aria-label={`${t.enlarge} ${photo.title}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>{photo.image ? <Picture name={photo.image} alt={photo.alt} sizes="(max-width: 640px) 50vw, 33vw" /> : <img src={photoSrc(photo)} alt={photo.alt} loading="lazy" decoding="async" />}<span className="gallery-photo-overlay" /><span className="gallery-photo-title">{photo.title}</span><span className="gallery-plus"><Plus size={19} strokeWidth={1.2} /></span></motion.button>)}</AnimatePresence></motion.div>
-          {filteredPhotos.length > GALLERY_PREVIEW && <div className="gallery-more"><button type="button" className="text-link" onClick={() => setGalleryExpanded((open) => !open)} aria-expanded={galleryExpanded}>{galleryExpanded ? t.showFewerPhotos : t.showAllPhotos(filteredPhotos.length)}</button></div>}
+          <motion.div layout className={`gallery-grid ${filter !== 'tous' ? 'is-filtered' : ''}${galleryExpanded ? '' : ' is-preview'}`}><AnimatePresence mode="popLayout">{visiblePhotos.map((photo, index) => <motion.button layout key={photo.id} className="gallery-photo" onClick={() => setLightbox({ index, photos: visiblePhotos.map((item) => ({ id: item.id, src: photoSrc(item), alt: item.alt, title: item.title })) })} aria-label={`${t.enlarge} ${photo.title}`} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>{photo.image ? <Picture name={photo.image} alt={photo.alt} sizes="(max-width: 640px) 50vw, 33vw" /> : <img src={photoSrc(photo)} alt={photo.alt} loading="lazy" decoding="async" />}<span className="gallery-photo-overlay" /><span className="gallery-photo-title">{photo.title}</span><span className="gallery-plus"><Plus size={19} strokeWidth={1.2} /></span></motion.button>)}</AnimatePresence></motion.div>
+          {filteredPhotos.length > GALLERY_PREVIEW_MOBILE && <div className={`gallery-more${filteredPhotos.length > GALLERY_PREVIEW ? '' : ' gallery-more-mobile'}`}><button type="button" className="text-link" onClick={() => setGalleryExpanded((open) => !open)} aria-expanded={galleryExpanded}>{galleryExpanded ? t.showFewerPhotos : t.showAllPhotos(filteredPhotos.length)}</button></div>}
           <p className="gallery-note">{t.galleryNote}</p>
         </div></section>
 

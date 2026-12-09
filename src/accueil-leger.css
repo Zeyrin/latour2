@@ -1,0 +1,130 @@
+/*
+ * Accueil allégé (déc. 2026) : même ordre de sections, moins de hauteur et moins de texte.
+ * Chargé après index.css et mobile.css : ces règles ont le dernier mot.
+ */
+
+/* « En pratique » et « Questions fréquentes » : une ligne chacun, un « + » pour déplier. */
+.practical-section{background:var(--sand);padding-block:36px}
+.practical-fold{border-bottom:1px solid var(--hairline)}
+.practical-fold:first-child{border-top:1px solid var(--hairline)}
+.practical-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:72px;padding:14px 0;cursor:pointer;list-style:none}
+.practical-fold>summary::-webkit-details-marker{display:none}
+.practical-fold-label{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;min-width:0}
+.practical-fold-label h2{font-size:30px;line-height:1.15;letter-spacing:-.6px;font-weight:300;color:var(--wine);margin:0}
+.practical-fold-label>span{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--stone)}
+.practical-fold-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex-shrink:0;border:1px solid var(--hairline);color:var(--wine);transition:background .3s,color .3s}
+.practical-fold-icon svg{transition:transform .3s}
+.practical-fold>summary:hover .practical-fold-icon{background:var(--wine);color:#f8f6f2}
+.practical-fold[open]>summary .practical-fold-icon svg{transform:rotate(45deg)}
+.practical-fold-body{padding:12px 0 48px}
+.practical-head{margin-bottom:40px}
+.practical-kicker{font-size:clamp(26px,3vw,38px);line-height:1.15;letter-spacing:-.8px;font-weight:300;margin-bottom:18px}
+.practical-grid{margin-bottom:0}
+.practical-faq.practical-fold-body{border-top:0;padding-top:0;max-width:920px}
+.practical-faq details:last-child{border-bottom:0}
+.practical-faq summary{font-size:20px;padding:17px 0}
+.practical-faq details[open] summary svg{transform:rotate(45deg)}
+
+@media(min-width:701px){.gallery-more-mobile{display:none}}
+
+/* « Week-ends & cures » : trois vignettes photo, titre seul ; le détail s'ouvre au clic. */
+.escapes-section{padding-block:72px 56px}
+.escapes-section .section-heading{margin-bottom:30px}
+.escape-grid{gap:20px}
+.escape-image{height:210px}
+.escape-card-content{padding-top:14px}
+.escape-card-content .eyebrow{margin-bottom:8px}
+.escape-card h3{font-size:23px;margin-bottom:0}
+.escape-card-content>p:not(.eyebrow),.escape-card .text-link{display:none}
+
+@media(max-width:700px){
+  /* Respiration plus courte entre les sections. */
+  .section-space{padding-block:48px}
+  .universes-section{padding-top:44px;padding-bottom:36px}
+
+  /* Trois univers : cartes moins hautes, sans phrase d'accroche. */
+  .universe-card{height:300px}
+  .universe-bottom p,.triptych-footnote{display:none}
+  .universe-link{margin-top:14px;padding-top:12px}
+
+  /* Le domaine : on garde l'accroche, la citation et la signature. */
+  .domain-copy>p:nth-of-type(3){display:none}
+  .domain-main-photo{height:320px}
+  .domain-values{display:none}
+  .domain-grid{padding-bottom:0}
+  .domain-section{padding-bottom:40px}
+
+  /* Les suites : le carrousel parle de lui-même. */
+  .showcase-intro p{display:none}
+  .showcase-intro ul{margin-top:0}
+
+  /* Spa et séminaires : un paragraphe au lieu de deux, photo moins haute. */
+  .chapter{padding:40px 0 42px}
+  .chapter-image-wrap{height:300px}
+  .chapter-copy>p:not(.eyebrow)~p:not(.eyebrow){display:none}
+
+  /* Week-ends & cures : une rangée qui défile au doigt au lieu de trois grandes cartes. */
+  .escapes-section{padding-block:48px 40px}
+  .escapes-section .section-heading{margin-bottom:22px}
+  .escapes-section .section-heading h2{font-size:32px}
+  .escapes-section .section-intro{display:none}
+  .escape-grid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-22px;padding-inline:22px;scroll-padding-inline:22px;scrollbar-width:none}
+  .escape-grid::-webkit-scrollbar{display:none}
+  .escape-grid>*{flex:0 0 68%;scroll-snap-align:start}
+  .escape-image{height:180px}
+  .escape-card-content{padding-top:12px}
+  .escape-card h3{font-size:21px;line-height:1.2}
+  .escape-image-arrow{width:32px;height:32px;bottom:10px;right:10px}
+
+  /* Citation plein écran plus basse. */
+  .interlude{height:300px}
+  .interlude-quote{font-size:32px}
+
+  /* Galerie : six photos d'aperçu, sans phrase d'intro. */
+  .gallery-heading>p:last-child{display:none}
+  .gallery-grid.is-preview .gallery-photo:nth-child(n+7){display:none}
+  .gallery-photo,.gallery-photo:nth-child(n+4){height:180px}
+
+  /* En pratique / Questions : titres repliés compacts. */
+  .practical-section{padding-block:28px}
+  .practical-fold>summary{min-height:64px}
+  .practical-fold-label{flex-direction:column;gap:4px}
+  .practical-fold-label h2{font-size:25px}
+  .practical-fold-icon{width:36px;height:36px}
+  .practical-fold-body{padding-bottom:36px}
+  .practical-kicker{font-size:26px}
+  .practical-faq summary{font-size:18px}
+
+  /* Pour finir : le titre et les trois choix suffisent. */
+  .closing-content>p:not(.eyebrow){display:none}
+  .closing-section{padding-top:52px}
+}
+
+/* 01 Les suites : même en-tête que 02 Spa et 03 Séminaires (plus de pastille ronde ni de puces). */
+.showcase-head{align-items:end}
+.showcase-copy{padding:0}
+.showcase-copy h2{margin-bottom:0}
+.showcase-head .showcase-copy h2 em{display:inline;color:inherit}
+.showcase-intro>p{font-size:18px;line-height:1.65}
+.showcase-intro .chapter-features{margin:20px 0 0}
+.showcase-intro .chapter-features li{padding:0;border-radius:0;background:none;color:inherit;font-size:8px;letter-spacing:1px}
+
+/* Suites → Spa : le passage du clair au bordeaux se fait en fondu au lieu d'une coupure nette. */
+.showcase{padding-bottom:0}
+/* La photo du spa fait le pont : elle commence sur le fond clair des suites et descend dans le bordeaux. */
+.chapter-spa{background:linear-gradient(180deg,#f2ede4 0,#f2ede4 190px,var(--wine) 190px);padding-top:30px}
+.chapter-spa .chapter-inner{align-items:start}
+.chapter-spa .chapter-copy{padding-top:220px}
+.chapter-spa .chapter-copy>p:not(.eyebrow)~p:not(.eyebrow){display:none}
+.showcase-copy{grid-row:auto!important}
+
+@media(max-width:700px){
+  .showcase{padding-top:44px}
+  .showcase-copy .eyebrow{margin-bottom:18px}
+  .showcase-head .showcase-copy h2{font-size:36px;line-height:1.12;letter-spacing:-1.2px}
+  .showcase-intro .chapter-features{margin-top:0}
+  .showcase-intro .chapter-features li{font-size:10px;letter-spacing:.6px}
+  /* Sur téléphone, la photo du spa fait le pont : à cheval entre le clair et le bordeaux. */
+  .chapter-spa{background:linear-gradient(180deg,#f2ede4 0,#f2ede4 170px,var(--wine) 170px);padding-top:40px}
+  .chapter-spa .chapter-copy{padding-top:0}
+}
