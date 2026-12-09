@@ -189,7 +189,6 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
   /** Liens externes : Spa TerreHappy® (spaterrehappy.fr) et boutique de cartes cadeaux Secretbox. */
   const externalProps = (label: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${label} ${t.newWindow}` })
   const spaLink = (className: string, label: string, placement: string) => <a className={className} href={spaUrl(placement, lang)} {...externalProps(label)}>{label}<ArrowUpRight size={16} strokeWidth={1.25} /></a>
-  const giftLink = (className: string, label: string, size = 17) => <a className={className} href={GIFT_URL} {...externalProps(label)}>{label}<ArrowUpRight size={size} strokeWidth={1.25} /></a>
 
   return (
     <LangContext.Provider value={lang}>
@@ -283,7 +282,6 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
         <section className="escapes-section section-space" id="echappees" aria-labelledby="escapes-heading"><div className="page-width">
           <Reveal className="section-heading"><div><p className="eyebrow">{t.escapesEyebrow}</p><h2 id="escapes-heading">{t.escapesTitle[0]} <em>{t.escapesTitle[1]}</em></h2></div><p className="section-intro">{t.escapesIntro[0]}{' '}<br />{t.escapesIntro[1]}</p></Reveal>
           <div className="escape-grid">{escapes[lang].map((escape, index) => <Reveal key={escape.id} delay={index * 0.1}>{(() => { const content = <><div className="escape-image"><Picture name={escape.image} alt={escape.alt} sizes="(max-width: 700px) 100vw, 33vw" /><span className="escape-image-arrow"><ArrowUpRight size={20} strokeWidth={1.25} /></span></div><div className="escape-card-content"><p className="eyebrow">{escape.label}</p><h3>{escape.title}</h3><p>{escape.text}</p><span className="text-link">{escape.href ? t.spaSite : t.composeEscape} <ArrowRight size={16} strokeWidth={1.25} /></span></div></>; return escape.href ? <a className="escape-card" href={escape.href} {...externalProps(`${escape.title} — ${t.spaSite}`)}>{content}</a> : <button className="escape-card" onClick={() => setModal({ type: 'escape', id: escape.id })}>{content}</button> })()}</Reveal>)}</div>
-          <Reveal className="gift-note"><span>{t.gift[0]} <em>{t.gift[1]}</em></span>{giftLink('text-link', t.giftCta)}</Reveal>
         </div></section>
 
         <section className="interlude" aria-label={t.interludeLabel}><Picture name="chateau-panorama" alt={t.interludeAlt} sizes="100vw" /><div className="interlude-shade" /><Reveal className="interlude-content"><p className="eyebrow">{t.interludeEyebrow}</p><p className="interlude-quote">{t.interludeQuote[0]}{' '}<br />{t.interludeQuote[1]} <em>{t.interludeQuote[2]}</em></p><span className="interlude-line" /></Reveal></section>
