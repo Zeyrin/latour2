@@ -82,9 +82,13 @@ export function PracticalInfo({ lang, onBook }: { lang: Lang; onBook: () => void
           <div>
             <h3>{t.stepsTitle}</h3>
             <ol className="practical-steps">{t.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-            <button type="button" className="button button-burgundy practical-book" onClick={onBook}>{t.bookCta} <ArrowRight size={17} /></button>
-            <a className="text-link" href={spaUrl('infos', lang)} target="_blank" rel="noopener">{t.spaLink}<ArrowUpRight size={16} strokeWidth={1.25} /></a>
-            <Link className="text-link" to={guidesIndexPaths[lang]}>{t.guidesLink}<ArrowUpRight size={16} strokeWidth={1.25} /></Link>
+            <div className="practical-actions">
+              <button type="button" className="button button-burgundy practical-book" onClick={onBook}>{t.bookCta} <ArrowRight size={17} /></button>
+              <ul className="practical-links">
+                <li><a className="text-link" href={spaUrl('infos', lang)} target="_blank" rel="noopener">{t.spaLink}<ArrowUpRight size={16} strokeWidth={1.25} /></a></li>
+                <li><Link className="text-link" to={guidesIndexPaths[lang]}>{t.guidesLink}<ArrowRight size={16} strokeWidth={1.25} /></Link></li>
+              </ul>
+            </div>
           </div>
         </div>
 
