@@ -15,7 +15,7 @@ import { SuitesShowcase } from './components/SuitesShowcase'
 import { PracticalInfo } from './components/PracticalInfo'
 import { faqItems } from './lib/faq'
 import { GIFT_URL, SITE_URL, SPA_URL, spaUrl, contact, ratingLabel, escapes, galleryPhotos, suiteCommon, suitePhotos, suites, universes, type SuiteId, type GalleryFilter, type GalleryPhoto, type Universe, type UniverseId } from './lib/content'
-import { LangContext, paths, suitePaths, type Lang } from './lib/i18n'
+import { LangContext, locales, paths, suitePaths, type Lang } from './lib/i18n'
 import { RATES, formatEuros } from './lib/pricing'
 import { ui } from './lib/ui'
 import { readBookingLink, type BookingLink } from './lib/deeplink'
@@ -87,7 +87,8 @@ function establishment(lang: Lang) {
     address: { '@type': 'PostalAddress', streetAddress: '1 lieu-dit Latour', postalCode: '33570', addressLocality: 'Lussac', addressRegion: 'Gironde', addressCountry: 'FR' },
     hasMap: contact.map,
     areaServed: ['Saint-Émilion', 'Lussac', 'Libourne', 'Bordeaux'],
-    priceRange: '€€€',
+    // Fourchette réelle des nuits (tarifs de lib/pricing.ts) plutôt que « €€€ ».
+    priceRange: `${formatEuros(Math.min(...Object.values(RATES).map((rate) => rate.night)), locales[lang])} – ${formatEuros(Math.max(...Object.values(RATES).map((rate) => rate.night)), locales[lang])}`,
     numberOfRooms: 5,
     sameAs: ['https://www.instagram.com/chateaulatoursegur/', 'https://www.facebook.com/chateaulatoursegur', SPA_URL],
     amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Spa', value: true }, { '@type': 'LocationFeatureSpecification', name: ui[lang].jsonLdMeeting, value: true }, { '@type': 'LocationFeatureSpecification', name: lang === 'fr' ? 'Bain à remous privé dans la suite' : 'Private in-suite hot tub', value: true }, { '@type': 'LocationFeatureSpecification', name: 'Sauna', value: true }, ...suiteCommon[lang].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true }))],
@@ -231,7 +232,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
             <p className="hero-title">{t.heroTitle[0]}<br /><em>{t.heroTitle[1]}</em></p>
             <p className="hero-subtitle">{t.heroSubtitle[0]}{' '}<br />{t.heroSubtitle[1]}</p>
             <p className="hero-rating"><Star size={12} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />{ratingLabel(lang)}</p>
-            <a href="#univers" className="hero-discover">{t.heroDiscover} <ArrowDown size={15} strokeWidth={1.5} /></a>
+            <a href="#les-suites" className="hero-discover">{t.heroDiscover(formatEuros(Math.min(...Object.values(RATES).map((rate) => rate.night)), locales[lang]))} <ArrowDown size={15} strokeWidth={1.5} /></a>
           </motion.div>
           <div className="hero-bottom">
             <span className="hero-location"><MapPin size={14} strokeWidth={1.25} />{t.heroLocation}</span>

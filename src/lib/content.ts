@@ -392,6 +392,24 @@ export const ratingLabel = (lang: 'fr' | 'en') => lang === 'fr'
   ? `${GOOGLE_RATING.score.toLocaleString('fr-FR')}/5 · ${GOOGLE_RATING.count} avis Google`
   : `${GOOGLE_RATING.score.toLocaleString('en-GB')}/5 · ${GOOGLE_RATING.count} Google reviews`
 
+/**
+ * Extraits d'avis Google réels, choisis par le château (décembre 2026). Recopier mot pour mot ;
+ * une traduction est signalée par `translated`. Le spa fait partie du château : ses avis ont leur place ici.
+ */
+export interface GuestReview { quote: string; author: string; date: string; translated?: string }
+export const guestReviews: Record<'fr' | 'en', GuestReview[]> = {
+  fr: [
+    { quote: 'Un accueil 100% sur mesure, dans un endroit intime et cocooning à la fois.', author: 'Avis Google', date: 'novembre 2026' },
+    { quote: 'Chaque matin, un joli panier de produits locaux et de croissants tout juste cuits nous attendait. Notre hôtesse, d’une gentillesse rare, nous a fait nous sentir comme chez nous.', author: 'Polina P.', date: 'novembre 2026', translated: 'traduit de l’anglais' },
+    { quote: 'Excellent massage dans un lieu atypique. Nous avons pu déconnecter et nous offrir une parenthèse enchantée.', author: 'Manon et Andy', date: 'novembre 2026' },
+  ],
+  en: [
+    { quote: 'Every morning, we were greeted with a lovely basket filled with local produce and freshly baked croissants. Our hostess was exceptionally friendly, and welcoming, making us feel right at home.', author: 'Polina P.', date: 'November 2026' },
+    { quote: 'A 100% tailor-made welcome, in a place that is both intimate and cosy.', author: 'Google review', date: 'November 2026', translated: 'translated from French' },
+    { quote: 'An excellent massage in an unusual place. We were able to switch off and treat ourselves to an enchanted break.', author: 'Manon & Andy', date: 'November 2026', translated: 'translated from French' },
+  ],
+}
+
 export const SITE_URL = 'https://www.chambredhotesaintemilion.fr'
 
 export const legal = {
