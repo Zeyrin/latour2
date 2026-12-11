@@ -11,6 +11,7 @@ import { Seo } from '../components/Seo'
 import { GIFT_URL, SITE_URL, spaUrl, contact, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
 import { MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
+import { track } from '../lib/track'
 import { ui } from '../lib/ui'
 import { guidesIndexPaths } from '../lib/guides'
 import { readBookingLink, type BookingLink } from '../lib/deeplink'
@@ -89,6 +90,8 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
   const trackRef = useRef<HTMLDivElement>(null)
   const showPhoto = (step: number) => setPhotoIndex((current) => current === null ? null : (current + step + photos.length) % photos.length)
   const newWindow = (text: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${text} ${t.newWindow}` })
+
+  useEffect(() => { track('suite_view', { suite: id, lang }) }, [id, lang])
 
   // Lien « /suites/eau?reserver&arrivee=…&depart=…&personnes=2 » : ouvre la réservation pré-remplie.
   useEffect(() => {
