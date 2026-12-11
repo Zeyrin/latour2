@@ -184,7 +184,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
               <h2 className="suite-subheading">{p.common}</h2>
               <p className="suite-common">{suiteCommon[lang].map((item) => rate.breakfastIncluded && /petit-déjeuner|breakfast/i.test(item) ? p.breakfastOffered : item).join(' · ')}</p>
               <h2 className="suite-subheading">{p.reviews}</h2>
-              <div className="suite-reviews">{guestReviews[lang].map((review) => <figure key={review.quote}><blockquote>{lang === 'fr' ? `« ${review.quote} »` : `“${review.quote}”`}</blockquote><figcaption>{review.author} · {review.date}{review.translated ? ` · ${review.translated}` : ''}</figcaption></figure>)}</div>
+              <div className="suite-reviews">{guestReviews[lang].map((review) => <figure key={review.quote}><blockquote>{lang === 'fr' ? `«\u00a0${review.quote}\u00a0»` : `“${review.quote}”`}</blockquote><figcaption>{review.author} · {review.date}{review.translated ? ` · ${review.translated}` : ''}</figcaption></figure>)}</div>
             </div>
             <aside className="suite-book" aria-label={p.book}>
               <p className="suite-book-price"><span>{p.from}</span><strong>{formatEuros(rate.night, locales[lang])}</strong><span>{p.perNight}</span></p>
