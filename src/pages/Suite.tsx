@@ -10,7 +10,7 @@ import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
 import { GIFT_URL, SITE_URL, contact, guestReviews, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
-import { MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
+import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
 import { track } from '../lib/track'
 import { ui } from '../lib/ui'
 import { guidesIndexPaths } from '../lib/guides'
@@ -192,6 +192,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
               {minNights > 1 && <p className="suite-book-min">{p.minNights(minNights)}</p>}
               <p className="suite-rating"><Star size={12} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />{ratingLabel(lang)}</p>
               <button className="button button-burgundy" onClick={() => setBooking(true)}>{p.book} <ArrowRight size={17} /></button>
+              <p className="direct-perk">{DIRECT_PERK_LINE[lang]}</p>
               <p className="suite-note">{p.note}</p>
               <p className="ancv"><img src="/images/ancv.svg" alt="ANCV" width="45" height="25" loading="lazy" />{t.ancv}</p>
             </aside>

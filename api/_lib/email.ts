@@ -12,7 +12,7 @@
 // Un e-mail qui échoue n'empêche jamais la réservation : l'erreur est seulement notée dans les journaux.
 
 import { Resend } from 'resend'
-import { CANCELLATION_TERMS, formatEuros } from '../../src/lib/pricing.js'
+import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros } from '../../src/lib/pricing.js'
 import type { BookingRow } from './supabase.js'
 
 const TEST_SENDER = 'Château Latour Ségur <onboarding@resend.dev>'
@@ -109,6 +109,8 @@ function stayRows(booking: BookingRow, locale: string, fr: boolean): [string, st
     [fr ? 'Personnes' : 'Guests', String(booking.guests)],
     ...(booking.breakfast ? [[fr ? 'Petit-déjeuner' : 'Breakfast', fr ? `Inclus, ${booking.guests} pers. × ${booking.nights} nuit${booking.nights > 1 ? 's' : ''}` : `Included, ${booking.guests} × ${booking.nights} night${booking.nights > 1 ? 's' : ''}`] as [string, string]] : []),
     ...(booking.spa_callback ? [['Spa', fr ? 'Nous vous appelons pour vos soins' : 'We will call you about treatments'] as [string, string]] : []),
+    // Toute réservation payée sur le site est directe : l'avantage figure dans la confirmation et dans l'alerte au château.
+    [fr ? 'Réservation directe' : 'Direct booking', DIRECT_PERK[fr ? 'fr' : 'en']],
     [fr ? 'Montant payé' : 'Amount paid', formatEuros(booking.amount_total, locale)],
   ]
 }

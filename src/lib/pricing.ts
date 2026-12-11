@@ -57,6 +57,21 @@ export function manageDeadline(paidAt: string | Date) {
   return new Date(new Date(paidAt).getTime() + FREE_CHANGE_HOURS * 3600_000)
 }
 
+/**
+ * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11).
+ * Mettre l'heure dans LATE_CHECKOUT_UNTIL (ex. '14 h' / '2 pm') quand le château l'aura fixée ; null = sans heure.
+ */
+export const LATE_CHECKOUT_UNTIL = null as { fr: string; en: string } | null
+export const DIRECT_PERK = {
+  fr: `Départ tardif offert${LATE_CHECKOUT_UNTIL ? `, jusqu’à ${LATE_CHECKOUT_UNTIL.fr}` : ''}`,
+  en: `Late check-out included${LATE_CHECKOUT_UNTIL ? `, until ${LATE_CHECKOUT_UNTIL.en}` : ''}`,
+} as const
+/** Libellé court près des boutons Réserver. */
+export const DIRECT_PERK_LINE = {
+  fr: `En réservant ici : ${DIRECT_PERK.fr.charAt(0).toLowerCase()}${DIRECT_PERK.fr.slice(1)}`,
+  en: `Book here: ${DIRECT_PERK.en.charAt(0).toLowerCase()}${DIRECT_PERK.en.slice(1)}`,
+} as const
+
 /** Conditions d'annulation, affichées sur le formulaire, la page de paiement Stripe et la confirmation. */
 export const CANCELLATION_TERMS = {
   fr: 'Annulation ou modification gratuite pendant 24 h après la réservation, en un clic depuis le lien « Gérer ma réservation » de votre e-mail de confirmation : vous êtes remboursé intégralement. Passé ce délai, le séjour n’est plus remboursable.',
