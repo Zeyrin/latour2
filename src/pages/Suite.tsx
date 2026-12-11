@@ -8,7 +8,7 @@ import { BookingForm } from '../components/BookingForm'
 import { Modal } from '../components/Modal'
 import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
-import { GIFT_URL, SITE_URL, spaUrl, contact, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
+import { GIFT_URL, SITE_URL, contact, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
 import { MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
 import { track } from '../lib/track'
@@ -89,7 +89,6 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
   const [slideIndex, setSlideIndex] = useState(0)
   const trackRef = useRef<HTMLDivElement>(null)
   const showPhoto = (step: number) => setPhotoIndex((current) => current === null ? null : (current + step + photos.length) % photos.length)
-  const newWindow = (text: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${text} ${t.newWindow}` })
 
   useEffect(() => { track('suite_view', { suite: id, lang }) }, [id, lang])
 
@@ -193,7 +192,6 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
               <button className="button button-burgundy" onClick={() => setBooking(true)}>{p.book} <ArrowRight size={17} /></button>
               <p className="suite-note">{p.note}</p>
               <p className="ancv"><img src="/images/ancv.svg" alt="ANCV" width="45" height="25" loading="lazy" />{t.ancv}</p>
-              <a className="suite-spa-link" href={spaUrl('fiche-suite', lang)} {...newWindow(p.spa)}>{p.spa}<ArrowUpRight size={15} strokeWidth={1.25} /></a>
             </aside>
           </section>
 
