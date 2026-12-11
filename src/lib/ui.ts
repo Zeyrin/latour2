@@ -3,8 +3,8 @@ import type { UniverseId } from './content'
 import { CANCELLATION_TERMS } from './pricing'
 
 const fr = {
-  seoTitle: 'Chambres d’hôtes & spa près de Saint-Émilion | Latour Ségur',
-  seoDescription: 'Cinq suites avec cheminée dans un château à Lussac, aux portes de Saint-Émilion, et le Spa TerreHappy® sur place. Dès 195 € la nuit, réservation en direct.',
+  seoTitle: 'Chambres d’hôtes avec jacuzzi privatif & spa près de Saint-Émilion | Latour Ségur',
+  seoDescription: 'Château à Lussac, aux portes de Saint-Émilion : quatre suites avec jacuzzi privatif et cheminée, un cottage avec sauna et le Spa TerreHappy® sur place. Dès 195 € la nuit, en direct.',
   heroH1: 'Chambres d’hôtes & spa près de Saint-Émilion',
   homeKeywordLink: 'Chambres d’hôtes & spa près de Saint-Émilion',
   breadcrumbLabel: 'Fil d’Ariane',
@@ -147,8 +147,8 @@ const fr = {
 export type Ui = typeof fr
 
 const en: Ui = {
-  seoTitle: 'B&B with spa near Saint-Émilion | Château Latour Ségur',
-  seoDescription: 'Five suites with fireplaces in a château in Lussac, on the doorstep of Saint-Émilion, with Spa TerreHappy® on site. From €195 a night, book direct.',
+  seoTitle: 'B&B with private hot tub suites & spa near Saint-Émilion | Latour Ségur',
+  seoDescription: 'A château in Lussac, on the doorstep of Saint-Émilion: four suites with a private hot tub and fireplace, a cottage with a sauna and Spa TerreHappy® on site. From €195 a night, book direct.',
   heroH1: 'Bed & breakfast with spa near Saint-Émilion',
   homeKeywordLink: 'B&B with spa near Saint-Émilion',
   breadcrumbLabel: 'Breadcrumb',
