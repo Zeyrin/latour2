@@ -4,7 +4,7 @@ import { contact, suites, universes, type SuiteId, type UniverseId } from '../li
 import { Link } from 'react-router-dom'
 import { locales, paths, useLang, type Lang } from '../lib/i18n'
 import { bookingUi, payUi } from '../lib/ui'
-import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote, DIRECT_PERK } from '../lib/pricing'
+import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote, DIRECT_PERK_ITEM } from '../lib/pricing'
 import { AvailabilityCalendar } from './AvailabilityCalendar'
 import { track } from '../lib/track'
 import { addDays, freeResource, isBooked, nightsBetween, type AvailabilityBlock } from '../lib/availability'
@@ -394,7 +394,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
             ? <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{p.breakfastOffered}</dd></div>
             : currentQuote.breakfast > 0 && <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{money(currentQuote.breakfast)}</dd></div>}
           {currentQuote.touristTax > 0 && <div><dt>{p.touristTax}</dt><dd>{money(currentQuote.touristTax)}</dd></div>}
-          <div className="price-perk"><dt>{DIRECT_PERK[lang]}</dt><dd>{p.perkOffered}</dd></div>
+          <div className="price-perk"><dt>{DIRECT_PERK_ITEM[lang]}</dt><dd>{p.perkOffered}</dd></div>
           <div className="price-total"><dt>{p.total}</dt><dd>{money(currentQuote.total)}</dd></div>
         </dl>}
         {online && currentQuote && <p className="form-note booking-cancellation">{p.cancellation}</p>}

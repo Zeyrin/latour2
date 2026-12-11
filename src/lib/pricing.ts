@@ -58,13 +58,18 @@ export function manageDeadline(paidAt: string | Date) {
 }
 
 /**
- * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11).
- * Mettre l'heure dans LATE_CHECKOUT_UNTIL (ex. '14 h' / '2 pm') quand le château l'aura fixée ; null = sans heure.
+ * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11) : un accès au spa offert.
+ * Mettre la durée ou le contenu dans SPA_ACCESS_DETAIL (ex. { fr: '1 h pour deux', en: '1 hour for two' }) quand le château l'aura fixé.
  */
-export const LATE_CHECKOUT_UNTIL = null as { fr: string; en: string } | null
+export const SPA_ACCESS_DETAIL = null as { fr: string; en: string } | null
 export const DIRECT_PERK = {
-  fr: `Départ tardif offert${LATE_CHECKOUT_UNTIL ? `, jusqu’à ${LATE_CHECKOUT_UNTIL.fr}` : ''}`,
-  en: `Late check-out included${LATE_CHECKOUT_UNTIL ? `, until ${LATE_CHECKOUT_UNTIL.en}` : ''}`,
+  fr: `Accès au spa offert${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.fr})` : ''}`,
+  en: `Complimentary spa access${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.en})` : ''}`,
+} as const
+/** Ligne du récapitulatif de prix (suivie de « Offert »). */
+export const DIRECT_PERK_ITEM = {
+  fr: `Accès au spa${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.fr}` : ''}`,
+  en: `Spa access${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.en}` : ''}`,
 } as const
 /** Libellé court près des boutons Réserver. */
 export const DIRECT_PERK_LINE = {
