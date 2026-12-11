@@ -228,7 +228,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: 'Jusqu’à 4 personnes',
       beds: '2 chambres : 1 lit king-size et 1 grand lit',
       features: ['Deux chambres', 'Bain à remous privé', 'Cheminée', 'Cuisine équipée', 'Salon'],
-      seo: { title: 'Suite Métal, suite familiale 4 personnes', description: 'Suite familiale de 65 m² avec deux chambres, bain à remous privé, cuisine équipée et cheminée, pour 4 personnes près de Saint-Émilion.' },
+      seo: { title: 'Suite Métal, suite familiale 4 personnes avec jacuzzi', description: 'Suite familiale de 65 m² avec deux chambres, bain à remous privé, cuisine équipée et cheminée, pour 4 personnes près de Saint-Émilion.' },
     },
     feu: {
       tagline: 'Une atmosphère enveloppante, au coin du feu.',
@@ -240,7 +240,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 personnes',
       beds: '1 lit king-size',
       features: ['Bain à remous privé', 'Cheminée', 'Climatisation', 'Réfrigérateur', 'Télévision'],
-      seo: { title: 'Suite Feu, suite romantique avec cheminée', description: 'Suite romantique de 36 m² pour deux, avec cheminée et bain à remous privé, au Château Latour Ségur près de Saint-Émilion.' },
+      seo: { title: 'Suite Feu, suite romantique avec jacuzzi et cheminée', description: 'Suite romantique de 36 m² pour deux, avec cheminée et bain à remous privé, au Château Latour Ségur près de Saint-Émilion.' },
     },
     bois: {
       tagline: 'Un cottage indépendant, avec son sauna privé.',
@@ -290,7 +290,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: 'Up to 4 guests',
       beds: '2 bedrooms: 1 king-size and 1 double bed',
       features: ['Two bedrooms', 'Private hot tub', 'Fireplace', 'Fitted kitchen', 'Living room'],
-      seo: { title: 'Metal Suite, family suite for 4', description: 'A 65 m² family suite with two bedrooms, a private hot tub, a fitted kitchen and a fireplace, sleeping 4, near Saint-Émilion.' },
+      seo: { title: 'Metal Suite, family suite for 4 with hot tub', description: 'A 65 m² family suite with two bedrooms, a private hot tub, a fitted kitchen and a fireplace, sleeping 4, near Saint-Émilion.' },
     },
     feu: {
       tagline: 'A cocooning atmosphere, by the fire.',
@@ -302,7 +302,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 guests',
       beds: '1 king-size bed',
       features: ['Private hot tub', 'Fireplace', 'Air conditioning', 'Fridge', 'Television'],
-      seo: { title: 'Fire Suite, romantic suite with fireplace', description: 'A romantic 36 m² suite for two with a fireplace and private hot tub, at Château Latour Ségur near Saint-Émilion.' },
+      seo: { title: 'Fire Suite, romantic suite with hot tub and fireplace', description: 'A romantic 36 m² suite for two with a fireplace and private hot tub, at Château Latour Ségur near Saint-Émilion.' },
     },
     bois: {
       tagline: 'A self-contained cottage with its own sauna.',

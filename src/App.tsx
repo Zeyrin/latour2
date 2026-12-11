@@ -90,7 +90,7 @@ function establishment(lang: Lang) {
     // Fourchette réelle des nuits (tarifs de lib/pricing.ts) plutôt que « €€€ ».
     priceRange: `${formatEuros(Math.min(...Object.values(RATES).map((rate) => rate.night)), locales[lang])} – ${formatEuros(Math.max(...Object.values(RATES).map((rate) => rate.night)), locales[lang])}`,
     numberOfRooms: 5,
-    sameAs: ['https://www.instagram.com/chateaulatoursegur/', 'https://www.facebook.com/chateaulatoursegur', SPA_URL],
+    sameAs: ['https://www.instagram.com/chateaulatoursegur/', 'https://www.facebook.com/chateaulatoursegur', 'https://www.tripadvisor.fr/Hotel_Review-g1219485-d3479394-Reviews-Chateau_Latour_Segur_Suites_Spa-Lussac_Gironde_Nouvelle_Aquitaine.html', SPA_URL],
     amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Spa', value: true }, { '@type': 'LocationFeatureSpecification', name: ui[lang].jsonLdMeeting, value: true }, { '@type': 'LocationFeatureSpecification', name: lang === 'fr' ? 'Bain à remous privé dans la suite' : 'Private in-suite hot tub', value: true }, { '@type': 'LocationFeatureSpecification', name: 'Sauna', value: true }, ...suiteCommon[lang].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true }))],
     // Les fiches suites décrivent chaque chambre en détail (pages/Suite.tsx).
     containsPlace: suites[lang].map((suite) => ({ '@type': 'HotelRoom', '@id': `${SITE_URL}${suitePaths(suite.id)[lang]}#suite`, name: suite.label, url: `${SITE_URL}${suitePaths(suite.id)[lang]}` })),
