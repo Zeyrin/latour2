@@ -6,6 +6,9 @@
 .guide-lead{font-size:clamp(20px,1.7vw,25px);line-height:1.5;font-weight:300;color:#5d5650;max-width:780px;margin-top:24px;text-wrap:pretty}
 .guide-cover{margin:40px 0 0;width:100%;height:clamp(320px,62vh,680px);overflow:hidden;background:#e7e0d6}
 .guide-cover img{width:100%;height:100%;object-fit:cover}
+.guide-figure{margin:40px 0;border-radius:0}
+.guide-figure img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:0}
+.guide-figure figcaption{margin-top:10px;font-size:.85rem;color:#7a6f66}
 
 .guide-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:72px;padding-block:56px 80px}
 .guide-text{max-width:720px}
