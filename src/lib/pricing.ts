@@ -57,6 +57,26 @@ export function manageDeadline(paidAt: string | Date) {
   return new Date(new Date(paidAt).getTime() + FREE_CHANGE_HOURS * 3600_000)
 }
 
+/**
+ * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11) : un accès au spa offert.
+ * Mettre la durée ou le contenu dans SPA_ACCESS_DETAIL (ex. { fr: '1 h pour deux', en: '1 hour for two' }) quand le château l'aura fixé.
+ */
+export const SPA_ACCESS_DETAIL = null as { fr: string; en: string } | null
+export const DIRECT_PERK = {
+  fr: `Accès au spa offert${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.fr})` : ''}`,
+  en: `Complimentary spa access${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.en})` : ''}`,
+} as const
+/** Ligne du récapitulatif de prix (suivie de « Offert »). */
+export const DIRECT_PERK_ITEM = {
+  fr: `Accès au spa${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.fr}` : ''}`,
+  en: `Spa access${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.en}` : ''}`,
+} as const
+/** Libellé court près des boutons Réserver. */
+export const DIRECT_PERK_LINE = {
+  fr: `En réservant ici : ${DIRECT_PERK.fr.charAt(0).toLowerCase()}${DIRECT_PERK.fr.slice(1)}`,
+  en: `Book here: ${DIRECT_PERK.en.charAt(0).toLowerCase()}${DIRECT_PERK.en.slice(1)}`,
+} as const
+
 /** Conditions d'annulation, affichées sur le formulaire, la page de paiement Stripe et la confirmation. */
 export const CANCELLATION_TERMS = {
   fr: 'Annulation ou modification gratuite pendant 24 h après la réservation, en un clic depuis le lien « Gérer ma réservation » de votre e-mail de confirmation : vous êtes remboursé intégralement. Passé ce délai, le séjour n’est plus remboursable.',

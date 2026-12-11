@@ -544,6 +544,7 @@ em{font-weight:300}
 .suite-book-price>strong{font-size:54px;line-height:1;font-weight:300;letter-spacing:-1.6px}
 .suite-book-min{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--stone);margin-top:10px}
 .suite-book-breakfast{color:var(--wine)}
+.direct-perk,.practical-grid .direct-perk{margin:12px 0 22px;line-height:1.5;font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine)}
 .suite-book .button{width:100%;justify-content:space-between;margin-top:26px;padding-inline:28px}
 .suite-book .suite-note{font-size:15px;line-height:1.55;font-weight:300;color:#74624f;margin:18px 0 18px}
 .suite-book .ancv{margin-bottom:18px}
