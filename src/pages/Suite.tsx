@@ -8,7 +8,7 @@ import { BookingForm } from '../components/BookingForm'
 import { Modal } from '../components/Modal'
 import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
-import { GIFT_URL, SITE_URL, contact, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
+import { GIFT_URL, SITE_URL, contact, guestReviews, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
 import { MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
 import { track } from '../lib/track'
@@ -183,6 +183,8 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
               <ul className="suite-features">{detail.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
               <h2 className="suite-subheading">{p.common}</h2>
               <p className="suite-common">{suiteCommon[lang].map((item) => rate.breakfastIncluded && /petit-déjeuner|breakfast/i.test(item) ? p.breakfastOffered : item).join(' · ')}</p>
+              <h2 className="suite-subheading">{p.reviews}</h2>
+              <div className="suite-reviews">{guestReviews[lang].map((review) => <figure key={review.quote}><blockquote>{lang === 'fr' ? `« ${review.quote} »` : `“${review.quote}”`}</blockquote><figcaption>{review.author} · {review.date}{review.translated ? ` · ${review.translated}` : ''}</figcaption></figure>)}</div>
             </div>
             <aside className="suite-book" aria-label={p.book}>
               <p className="suite-book-price"><span>{p.from}</span><strong>{formatEuros(rate.night, locales[lang])}</strong><span>{p.perNight}</span></p>
