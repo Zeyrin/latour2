@@ -13,6 +13,7 @@
 
 import { Resend } from 'resend'
 import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros } from '../../src/lib/pricing.js'
+import { GOOGLE_REVIEW_URL } from '../../src/lib/google.js'
 import type { BookingRow } from './supabase.js'
 
 const TEST_SENDER = 'Château Latour Ségur <onboarding@resend.dev>'
@@ -142,6 +143,38 @@ export function sendGuestConfirmation(booking: BookingRow) {
       html: layout(title, intro, rows, `${escape(terms)}${link ? `<br><br>${button(link, manageLabel)}` : ''}<br><br>${escape(contactLine)}`),
       text: plain(title, rows, terms, ...(link ? [`${manageLabel} : ${link}`] : []), contactLine),
       idempotencyKey: `guest-confirmation/${booking.id}`,
+    },
+    { needsOwnDomain: true },
+  )
+}
+
+/**
+ * Demande d'avis Google, le lendemain du départ (api/_lib/reviews.ts, lancé par la tâche quotidienne).
+ * Rappelle aussi l'avantage de la réservation directe pour le prochain séjour.
+ */
+export function sendReviewRequest(booking: BookingRow) {
+  const fr = booking.lang !== 'en'
+  const firstName = booking.name.split(/\s+/)[0]
+  const title = fr ? 'Merci pour votre séjour' : 'Thank you for staying with us'
+  const intro = fr
+    ? `Bonjour ${firstName}, merci d’avoir séjourné dans la ${suiteName(booking.suite)}. Nous espérons que vous en gardez un beau souvenir.`
+    : `Hello ${firstName}, thank you for staying in the ${suiteName(booking.suite)}. We hope you enjoyed your time with us.`
+  const ask = fr
+    ? 'Si vous avez une minute, votre avis sur Google nous aide énormément : c’est grâce à lui que d’autres voyageurs nous découvrent.'
+    : 'If you have a minute, a Google review helps us enormously: it is how other travellers find us.'
+  const label = fr ? 'Laisser un avis sur Google' : 'Leave a Google review'
+  const next = fr
+    ? `Pour votre prochain séjour, réservez directement sur chateaulatoursegur.com : ${DIRECT_PERK.fr.charAt(0).toLowerCase()}${DIRECT_PERK.fr.slice(1)}.`
+    : `For your next stay, book directly on chateaulatoursegur.com: ${DIRECT_PERK.en.charAt(0).toLowerCase()}${DIRECT_PERK.en.slice(1)}.`
+  const signature = fr ? 'À bientôt, Corinne & André' : 'Hope to see you again, Corinne & André'
+  return send(
+    'review-request',
+    {
+      to: booking.email,
+      subject: fr ? 'Merci pour votre séjour au Château Latour Ségur' : 'Thank you for staying at Château Latour Ségur',
+      html: layout(title, escape(intro), [], `${escape(ask)}<br><br>${button(GOOGLE_REVIEW_URL, label)}<br><br>${escape(next)}<br><br>${escape(signature)}`),
+      text: [title, '', intro, '', ask, `${label} : ${GOOGLE_REVIEW_URL}`, '', next, '', signature].join('\n'),
+      idempotencyKey: `review-request/${booking.id}`,
     },
     { needsOwnDomain: true },
   )
