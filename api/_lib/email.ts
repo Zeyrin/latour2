@@ -19,6 +19,8 @@ const TEST_SENDER = 'Château Latour Ségur <onboarding@resend.dev>'
 const DEFAULT_REPLY_TO = 'contact@chateaulatoursegur.com'
 const PHONE = '+33 6 24 53 75 50'
 const SITE_URL = 'https://www.chambredhotesaintemilion.fr'
+/** Adresse affichée aux clients : le domaine de marque, qui redirige vers SITE_URL. */
+const SHARE_URL = 'https://chateaulatoursegur.com'
 
 /** Lien « Gérer ma réservation » (mêmes chemins que MANAGE_PATHS dans api/_lib/manage.ts). */
 export function manageUrl(booking: BookingRow) {
@@ -93,7 +95,7 @@ function layout(title: string, intro: string, rows: [string, string][], outro: s
 <p style="margin:0 0 20px">${intro}</p>
 <table style="border-collapse:collapse;margin:0 0 24px;font-size:15px">${table}</table>
 <p style="margin:0 0 20px">${outro}</p>
-<p style="margin:32px 0 0;font-size:13px;color:#7a7066">1, lieu-dit Latour · 33570 Lussac — Saint-Émilion · ${PHONE}<br><a href="${SITE_URL}" style="color:#7a7066">${SITE_URL.replace('https://', '')}</a></p>
+<p style="margin:32px 0 0;font-size:13px;color:#7a7066">1, lieu-dit Latour · 33570 Lussac — Saint-Émilion · ${PHONE}<br><a href="${SHARE_URL}" style="color:#7a7066">${SHARE_URL.replace('https://', '')}</a></p>
 </div></body></html>`
 }
 

@@ -115,6 +115,19 @@ Le navigateur ne détient aucune clé Supabase : toutes les lectures et écritur
 | `VITE_RYBBIT_SITE_ID` | statistiques, valeur publique par défaut dans `.env.production` |
 
 <details>
+<summary><b>Domaine à partager : chateaulatoursegur.com</b></summary>
+
+Le site vit sur `www.chambredhotesaintemilion.fr`, qui reste l'adresse canonique pour Google. Tout ce qu'on partage aux clients (QR codes, Instagram, signatures, Google, Booking, Stripe, e-mails) affiche `chateaulatoursegur.com`, qui redirige en 301 vers la même page du site.
+
+Pour que la redirection garde le chemin (`chateaulatoursegur.com/suites/bois` → `…/suites/bois`) :
+
+1. Vercel → projet → Settings → Domains : ajouter `chateaulatoursegur.com` et `www.chateaulatoursegur.com` (idem `.fr`), chacun en « Redirect to » `www.chambredhotesaintemilion.fr`, code 301.
+2. Infomaniak → DNS de chaque domaine : supprimer la redirection web Infomaniak, mettre les valeurs que Vercel affiche (en général `A @ 76.76.21.21` et `CNAME www cname.vercel-dns.com.`) Ne pas toucher aux enregistrements MX, SPF, DKIM : les e-mails `@chateaulatoursegur.com` en dépendent.
+3. Vérifier : `curl -I https://chateaulatoursegur.com/suites/bois` répond 301 vers `https://www.chambredhotesaintemilion.fr/suites/bois`.
+
+</details>
+
+<details>
 <summary><b>Mettre en place la réservation Stripe</b></summary>
 
 1. Exécuter `supabase/schema.sql` dans le SQL Editor de Supabase.
