@@ -58,6 +58,25 @@ export function manageDeadline(paidAt: string | Date) {
 }
 
 /**
+ * Report gratuit (validé par le château le 2026-12-15) : après les 24 h, le séjour n'est plus remboursable,
+ * mais le client peut changer ses dates une fois, pour la même suite, jusqu'à POSTPONE_DAYS_BEFORE_ARRIVAL jours avant l'arrivée.
+ * Nouveau séjour plus cher : il paie la différence. Moins cher : rien n'est remboursé.
+ */
+export const POSTPONE_DAYS_BEFORE_ARRIVAL = 7
+
+/** Dernier jour (aaaa-mm-jj, heure de Paris) où le report est possible pour cette date d'arrivée. */
+export function postponeLastDay(arrival: string) {
+  const date = new Date(`${arrival}T12:00:00Z`)
+  date.setUTCDate(date.getUTCDate() - POSTPONE_DAYS_BEFORE_ARRIVAL)
+  return date.toISOString().slice(0, 10)
+}
+
+/** Vrai si le report gratuit a déjà servi : une modification enregistrée après la fin des 24 h. */
+export function postponeUsed(paidAt: string | null | undefined, changedAt: string | null | undefined) {
+  return Boolean(paidAt && changedAt) && new Date(changedAt!) >= manageDeadline(paidAt!)
+}
+
+/**
  * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11) : un accès au spa offert.
  * Mettre la durée ou le contenu dans SPA_ACCESS_DETAIL (ex. { fr: '1 h pour deux', en: '1 hour for two' }) quand le château l'aura fixé.
  */
@@ -79,8 +98,8 @@ export const DIRECT_PERK_LINE = {
 
 /** Conditions d'annulation, affichées sur le formulaire, la page de paiement Stripe et la confirmation. */
 export const CANCELLATION_TERMS = {
-  fr: 'Annulation ou modification gratuite pendant 24 h après la réservation, en un clic depuis le lien « Gérer ma réservation » de votre e-mail de confirmation : vous êtes remboursé intégralement. Passé ce délai, le séjour n’est plus remboursable.',
-  en: 'Free cancellation or changes within 24 hours of booking, in one click from the “Manage my booking” link in your confirmation email, with a full refund. After that, the stay is non-refundable.',
+  fr: `Annulation gratuite pendant 24 h, remboursée intégralement, en un clic depuis le lien « Gérer ma réservation » de votre e-mail. Ensuite, le séjour n’est plus remboursable, mais vous pouvez reporter vos dates une fois, sans frais, jusqu’à ${POSTPONE_DAYS_BEFORE_ARRIVAL} jours avant l’arrivée.`,
+  en: `Free cancellation within 24 hours, fully refunded, in one click from the “Manage my booking” link in your email. After that, the stay is non-refundable, but you can move your dates once, free of charge, up to ${POSTPONE_DAYS_BEFORE_ARRIVAL} days before arrival.`,
 } as const
 
 /**
