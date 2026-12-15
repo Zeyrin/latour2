@@ -4,7 +4,7 @@ import { contact, suites, universes, type SuiteId, type UniverseId } from '../li
 import { Link } from 'react-router-dom'
 import { locales, paths, useLang, type Lang } from '../lib/i18n'
 import { bookingUi, payUi } from '../lib/ui'
-import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote, DIRECT_PERK_ITEM } from '../lib/pricing'
+import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote, DIRECT_PERK_ITEM, WINTER_OFFER, winterOfferText, winterOfferVisible } from '../lib/pricing'
 import { AvailabilityCalendar } from './AvailabilityCalendar'
 import { track } from '../lib/track'
 import { addDays, freeResource, isBooked, nightsBetween, type AvailabilityBlock } from '../lib/availability'
@@ -26,6 +26,11 @@ const SPA_PHOTO = '/images/spa-bain-small.webp'
 function dateLabel(value: string, lang: Lang) {
   if (!value) return bookingUi[lang].toAgree
   return new Intl.DateTimeFormat(locales[lang], { dateStyle: 'long' }).format(new Date(`${value}T12:00:00`))
+}
+
+/** « dim. 10 janv. » : nuits concernées par l'offre d'hiver, dans le récapitulatif. */
+function shortNight(value: string, lang: Lang) {
+  return new Intl.DateTimeFormat(locales[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`))
 }
 
 function resourcesFor(universe: UniverseId | undefined, suite: SuiteId | '') {
@@ -128,6 +133,10 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
   const priced = online && suite && arrival && departure ? quote(suite, arrival, departure, Number(guests), parisToday(), { breakfast }) : null
   const currentQuote: Quote | null = priced && !('error' in priced) ? priced : null
   const money = (cents: number) => formatEuros(cents, locales[lang])
+  // Offre d'hiver (−20 % du dimanche au jeudi) : annoncée tant que la période n'est pas finie, déduite automatiquement du prix.
+  const offerOn = online && winterOfferVisible()
+  const offer = winterOfferText(lang)
+  const offerNights = currentQuote ? currentQuote.nightly.filter((night) => night.price < night.full) : []
 
   useEffect(() => {
     let active = true
@@ -321,7 +330,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
           <div className="suite-choices">
             {suites[lang].map((item) => {
               const taken = online && Boolean(item.id) && Boolean(arrival && departure) && !freeResource(blocks, [item.id], arrival, departure)
-              const fromPrice = online && isPricedSuite(item.id) ? `${p.fromPerNight(money(RATES[item.id].night))}${breakfastIncluded(item.id) ? ` · ${p.withBreakfast}` : ''}` : ''
+              const fromPrice = online && isPricedSuite(item.id) ? `${p.fromPerNight(money(RATES[item.id].night))}${breakfastIncluded(item.id) ? ` · ${p.withBreakfast}` : ''}${offerOn ? ` · ${offer.short}` : ''}` : ''
               return <label key={item.id} className={`suite-choice ${suite === item.id ? 'is-selected' : ''} ${taken ? 'is-taken' : ''}`}>
                 <input type="radio" name="suite" value={item.id} checked={suite === item.id} onChange={() => { changeSuite(item.id); setPayError('') }} disabled={taken} required aria-describedby={fromPrice || taken ? `suite-hint-${item.id}` : undefined} />
                 {item.label}
@@ -345,6 +354,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
                 ? <>{t.arrivalOn} <strong>{dateLabel(arrival, lang)}</strong>{departure && <> · {t.departureOn} <strong>{dateLabel(departure, lang)}</strong> · {t.nightsCount(nights)}</>}</>
                 : universe && arrival ? <>{t.on} <strong>{dateLabel(arrival, lang)}</strong></> : null}
           </div>
+          {offerOn && <p className="booking-offer-note"><strong>{offer.name}</strong> {offer.terms}</p>}
           {universe && availability === 'offline' && <p className="dates-note">{t.offline}</p>}
           {universe && universe !== 'suites' && <p className="dates-note">{t.optional}</p>}
         </fieldset>
@@ -389,7 +399,10 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
         <p className="form-note consent-note">{t.consent} <Link to={paths.privacy[lang]} target="_blank">{t.privacyLink}</Link></p>
         {online && currentQuote && <dl className="price-summary" aria-label={p.summary}>
-          <div><dt>{p.lodging(currentQuote.nights)}</dt><dd>{money(currentQuote.lodging)}</dd></div>
+          <div><dt>{p.lodging(currentQuote.nights)}</dt><dd>{currentQuote.discount > 0 && <><s aria-label={p.usualPrice(money(currentQuote.lodgingFull))}>{money(currentQuote.lodgingFull)}</s> </>}{money(currentQuote.lodging)}</dd></div>
+          {currentQuote.discount > 0 && <div className="price-offer">
+            <dt>{offer.item} · {offer.nights(offerNights.length)}<small>{offerNights.length <= 7 ? p.offerNights(offerNights.map((night) => shortNight(night.date, lang))) : p.offerNightsMany}</small></dt>
+          </div>}
           {currentQuote.breakfastIncluded
             ? <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{p.breakfastOffered}</dd></div>
             : currentQuote.breakfast > 0 && <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{money(currentQuote.breakfast)}</dd></div>}
@@ -397,6 +410,8 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
           <div className="price-perk"><dt>{DIRECT_PERK_ITEM[lang]}</dt><dd>{p.perkOffered}</dd></div>
           <div className="price-total"><dt>{p.total}</dt><dd>{money(currentQuote.total)}</dd></div>
         </dl>}
+        {online && currentQuote && currentQuote.discount > 0 && <p className="booking-offer-saving">{p.offerSaving(money(currentQuote.discount))} <span>{offer.auto}</span></p>}
+        {online && currentQuote && currentQuote.discount === 0 && offerOn && currentQuote.arrival <= WINTER_OFFER.lastNight && currentQuote.departure > WINTER_OFFER.firstNight && <p className="booking-offer-saving is-none">{p.offerNone}</p>}
         {online && currentQuote && <p className="form-note booking-cancellation">{p.cancellation}</p>}
         <div role="status" className="form-status pay-error">{payError}</div>
         {online && onlineOff && <p className="dates-error booking-offline">{p.unavailable}</p>}

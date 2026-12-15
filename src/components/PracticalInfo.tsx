@@ -4,7 +4,8 @@ import { spaUrl, suiteDetails, suites } from '../lib/content'
 import { faqItems } from '../lib/faq'
 import { guidesIndexPaths } from '../lib/guides'
 import { locales, suitePaths, type Lang } from '../lib/i18n'
-import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, formatEuros } from '../lib/pricing'
+import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, formatEuros, offerPrice, winterOfferText } from '../lib/pricing'
+import { useWinterOffer } from '../lib/winterOffer'
 import { ui } from '../lib/ui'
 
 /**
@@ -49,6 +50,7 @@ const text = {
 export function PracticalInfo({ lang, onBook }: { lang: Lang; onBook: () => void }) {
   const t = text[lang]
   const locale = locales[lang]
+  const offerOn = useWinterOffer()
   return (
     <section className="practical-section section-space" id="infos" aria-labelledby="practical-heading">
       <div className="page-width">
@@ -72,7 +74,7 @@ export function PracticalInfo({ lang, onBook }: { lang: Lang; onBook: () => void
                     <th scope="row"><Link to={suitePaths(suite.id)[lang]}>{suite.label}</Link></th>
                     <td>{detail.surface}</td>
                     <td>{rate.maxGuests}</td>
-                    <td>{formatEuros(rate.night, locale)}{rate.breakfastIncluded && <small className="practical-breakfast">{ui[lang].suitePage.breakfastOffered}</small>}</td>
+                    <td>{formatEuros(rate.night, locale)}{rate.breakfastIncluded && <small className="practical-breakfast">{ui[lang].suitePage.breakfastOffered}</small>}{offerOn && <small className="practical-offer">{ui[lang].suitePage.offerWeeknight(formatEuros(offerPrice(rate.night), locale))}</small>}</td>
                     <td>{nightsLabel(lang, rate.minNights ?? MIN_NIGHTS)}</td>
                   </tr>
                 })}</tbody>
@@ -84,6 +86,7 @@ export function PracticalInfo({ lang, onBook }: { lang: Lang; onBook: () => void
             <ol className="practical-steps">{t.steps.map((step) => <li key={step}>{step}</li>)}</ol>
             <button type="button" className="button button-burgundy practical-book" onClick={onBook}>{t.bookCta} <ArrowRight size={17} /></button>
             <p className="direct-perk">{DIRECT_PERK_LINE[lang]}</p>
+            {offerOn && <p className="practical-offer-terms"><strong>{winterOfferText(lang).name}</strong> {winterOfferText(lang).terms} {winterOfferText(lang).auto}</p>}
             <a className="text-link" href={spaUrl('infos', lang)} target="_blank" rel="noopener">{t.spaLink}<ArrowUpRight size={16} strokeWidth={1.25} /></a>
             <Link className="text-link" to={guidesIndexPaths[lang]}>{t.guidesLink}<ArrowUpRight size={16} strokeWidth={1.25} /></Link>
           </div>

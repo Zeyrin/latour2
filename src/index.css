@@ -778,3 +778,28 @@ em{font-weight:300}
 .suite-footer .dev-credit{margin-top:26px;color:#c7ada1}
 .suite-footer .dev-credit a:hover{color:#fff}
 @media (max-width:640px){.dev-credit{font-size:9px}.dev-credit a{display:inline-flex;align-items:center;min-height:44px}.dev-credit{margin-top:6px}}
+
+/* Offre d'hiver (−20 % du dimanche au jeudi) : mentions discrètes, une ligne de texte entre filets, sans encadré ni pastille. */
+.winter-offer{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;margin:0 0 28px;padding:13px 0;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);font-size:16px;line-height:1.5;font-weight:300;color:#5d4636}
+.winter-offer-name{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine);white-space:nowrap}
+.winter-offer-auto{color:#7a6c5d;font-style:italic}
+.suite-book-offer{margin-top:16px;padding-top:14px;border-top:1px solid var(--hairline)}
+.suite-book-offer-price{display:flex;flex-direction:column;gap:4px;font-size:19px;line-height:1.3;color:var(--wine)}
+.suite-book-offer-terms{margin-top:6px;font-size:14px;line-height:1.5;font-weight:300;color:#74624f}
+.practical-offer{display:block;margin-top:2px;font-size:12px;color:var(--wine)}
+.practical-offer-terms{margin:-10px 0 22px;font-size:14px;line-height:1.5;font-weight:300;color:#74624f}
+.practical-offer-terms strong{font-weight:400;color:var(--wine)}
+.booking-offer-note{margin-top:8px;font-size:14px;line-height:1.5;font-weight:300;color:#5d4636}
+.booking-offer-note strong{font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine);margin-right:6px}
+.price-summary .price-offer{color:var(--wine)}
+.price-summary .price-offer dt{display:flex;flex-direction:column;gap:2px}
+.price-summary .price-offer small{font-size:13px;line-height:1.4;color:#7a6c5d}
+.booking-offer-saving{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--wine)}
+.booking-offer-saving span{display:block;font-size:13px;font-weight:300;color:#7a6c5d}
+.booking-offer-saving.is-none{color:#7a6c5d;font-size:14px;font-weight:300}
+.suite-mobile-offer{font-style:normal;color:var(--wine)}
+@media (max-width:700px){
+  .winter-offer{font-size:15px;margin-bottom:22px;gap:4px}
+  .winter-offer-name{flex-basis:100%}
+}
+.price-summary s{color:#9a8e80;font-size:.9em;margin-right:4px}

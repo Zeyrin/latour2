@@ -12,7 +12,7 @@
 // Un e-mail qui échoue n'empêche jamais la réservation : l'erreur est seulement notée dans les journaux.
 
 import { Resend } from 'resend'
-import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros } from '../../src/lib/pricing.js'
+import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros, stayOffer, winterOfferText } from '../../src/lib/pricing.js'
 import { GOOGLE_REVIEW_URL } from '../../src/lib/google.js'
 import type { BookingRow } from './supabase.js'
 
@@ -101,6 +101,14 @@ function layout(title: string, intro: string, rows: [string, string][], outro: s
 const plain = (title: string, rows: [string, string][], ...paragraphs: string[]) =>
   [title, '', ...rows.map(([label, value]) => `${label} : ${value}`), '', ...paragraphs].join('\n')
 
+/** Offre d'hiver (−20 % du dimanche au jeudi) : remise déjà déduite du montant payé, rappelée pour que le client la voie. */
+function offerRows(booking: BookingRow, locale: string, fr: boolean): [string, string][] {
+  const { discount, nights } = stayOffer(booking.suite, booking.arrival, booking.departure)
+  if (!discount) return []
+  const offer = winterOfferText(fr ? 'fr' : 'en')
+  return [[offer.item, `−${formatEuros(discount, locale)} · ${offer.nights(nights)}`]]
+}
+
 function stayRows(booking: BookingRow, locale: string, fr: boolean): [string, string][] {
   return [
     [fr ? 'Suite' : 'Suite', suiteName(booking.suite)],
@@ -112,6 +120,7 @@ function stayRows(booking: BookingRow, locale: string, fr: boolean): [string, st
     ...(booking.spa_callback ? [['Spa', fr ? 'Nous vous appelons pour vos soins' : 'We will call you about treatments'] as [string, string]] : []),
     // Toute réservation payée sur le site est directe : l'avantage figure dans la confirmation et dans l'alerte au château.
     [fr ? 'Réservation directe' : 'Direct booking', DIRECT_PERK[fr ? 'fr' : 'en']],
+    ...offerRows(booking, locale, fr),
     [fr ? 'Montant payé' : 'Amount paid', formatEuros(booking.amount_total, locale)],
   ]
 }
@@ -232,6 +241,7 @@ export function sendGuestManageEmail(booking: BookingRow, event: ManageEvent) {
   const title = fr ? 'Votre réservation est modifiée' : 'Your booking has been changed'
   const rows: [string, string][] = [
     ...stayRows(booking, locale, fr).slice(0, 5),
+    ...offerRows(booking, locale, fr),
     [fr ? 'Nouveau total' : 'New total', money(booking.amount_total)],
     ...(event.extraPaid ? [[fr ? 'Supplément payé' : 'Extra paid', money(event.extraPaid)] as [string, string]] : []),
     ...(event.refunded ? [[fr ? 'Remboursé' : 'Refunded', money(event.refunded)] as [string, string]] : []),

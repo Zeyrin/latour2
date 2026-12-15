@@ -3,6 +3,7 @@
 import type Stripe from 'stripe'
 import { sendGuestConfirmation, sendOwnerBookingAlert } from './email.js'
 import { rpc, type BookingRow, type PaidResult } from './supabase.js'
+import { WINTER_OFFER, stayOffer } from '../../src/lib/pricing.js'
 
 // BEDS24_API_BASE : uniquement pour les tests (faux Beds24 local).
 const BEDS24_API = process.env.BEDS24_API_BASE || 'https://api.beds24.com/v2'
@@ -104,6 +105,12 @@ async function beds24Request(payload: Record<string, unknown>) {
  * Nécessite BEDS24_REFRESH_TOKEN (voir beds24WriteToken).
  * Un échec n'annule rien : il est noté dans bookings.beds24_error et retenté par api/sync-beds24.
  */
+/** Offre d'hiver : le prix envoyé à Beds24 est déjà remisé, on note pourquoi. */
+function winterNote(booking: BookingRow) {
+  const { discount, nights } = stayOffer(booking.suite, booking.arrival, booking.departure)
+  return discount ? `Offre d'hiver site −${WINTER_OFFER.percent} % : −${discount / 100} € sur ${nights} nuit(s) en semaine (déjà déduit du prix)` : ''
+}
+
 export async function pushToBeds24(booking: BookingRow) {
   if (!beds24WriteConfigured() || booking.beds24_booking_id) return
   let beds24Id: string | null = null
@@ -127,6 +134,7 @@ export async function pushToBeds24(booking: BookingRow) {
       comments: [
         booking.breakfast ? `Petit-déjeuner compris : ${booking.guests} pers. × ${booking.nights} nuit(s)` : '',
         booking.spa_callback ? 'Spa : à rappeler (soins ou renseignements)' : '',
+        winterNote(booking),
         booking.message ?? '',
       ].filter(Boolean).join('\n'),
     })

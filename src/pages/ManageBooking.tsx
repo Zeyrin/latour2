@@ -5,7 +5,7 @@ import { AvailabilityCalendar } from '../components/AvailabilityCalendar'
 import { addDays, freeResource, type AvailabilityBlock } from '../lib/availability'
 import { suites } from '../lib/content'
 import { locales, paths, type Lang } from '../lib/i18n'
-import { MIN_DAYS_BEFORE_ARRIVAL, RATES, breakfastIncluded, formatEuros, isPricedSuite, parisToday, quote } from '../lib/pricing'
+import { MIN_DAYS_BEFORE_ARRIVAL, RATES, breakfastIncluded, formatEuros, isPricedSuite, parisToday, quote, winterOfferText } from '../lib/pricing'
 import { bookingUi, manageUi, payUi } from '../lib/ui'
 import { CallUs, Layout, Summary, type BookingView } from './BookingReturn'
 
@@ -110,6 +110,7 @@ function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
     </div>
     {next && !unchanged && <dl className="price-summary" aria-label={p.summary}>
       <div><dt>{m.newTotal}</dt><dd>{money(next.total)}</dd></div>
+      {next.discount > 0 && <div className="price-offer"><dt>{winterOfferText(lang).item} · {winterOfferText(lang).nights(next.nightly.filter((night) => night.price < night.full).length)}</dt><dd>{lang === 'fr' ? 'dont' : 'incl.'} −{money(next.discount)}</dd></div>}
       <div><dt>{m.alreadyPaid}</dt><dd>{money(booking.amount_total)}</dd></div>
       <div className="price-total"><dt>{difference > 0 ? m.toPay : difference < 0 ? m.toRefund : m.noDifference}</dt><dd>{money(Math.abs(difference))}</dd></div>
     </dl>}
