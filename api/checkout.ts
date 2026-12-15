@@ -6,7 +6,7 @@
 // Variables d'environnement : STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 // ONLINE_BOOKING=off désactive le paiement en ligne sans retirer les clés.
 
-import { BREAKFAST_PER_GUEST_NIGHT, CANCELLATION_TERMS, CURRENCY, quote, parisToday } from '../src/lib/pricing.js'
+import { BREAKFAST_PER_GUEST_NIGHT, CANCELLATION_TERMS, CURRENCY, formatEuros, quote, parisToday, winterOfferText } from '../src/lib/pricing.js'
 import { getStripe, stripeConfigured } from './_lib/stripe.js'
 import { rpc, supabaseConfig } from './_lib/supabase.js'
 
@@ -114,9 +114,16 @@ export async function POST(request: Request) {
     ? `Du ${longDate(priced.arrival, lang)} au ${longDate(priced.departure, lang)} · ${priced.nights} nuit${priced.nights > 1 ? 's' : ''} · ${priced.guests} pers.`
     : `${longDate(priced.arrival, lang)} to ${longDate(priced.departure, lang)} · ${priced.nights} night${priced.nights > 1 ? 's' : ''} · ${priced.guests} guest${priced.guests > 1 ? 's' : ''}`)
     + (priced.breakfastIncluded ? (lang === 'fr' ? ' · petit-déjeuner offert' : ' · breakfast included') : '')
+  // Offre d'hiver : déjà déduite du prix de l'hébergement (Stripe Checkout n'accepte pas de ligne négative), et détaillée ici.
+  const offered = priced.nightly.filter((night) => night.price < night.full).length
+  const offer = winterOfferText(lang)
+  const offerLine = priced.discount > 0
+    ? ` · ${offer.item} (${offer.nights(offered)}) : ${lang === 'fr' ? 'au lieu de' : 'instead of'} ${formatEuros(priced.lodgingFull, lang === 'fr' ? 'fr-FR' : 'en-GB')}, −${formatEuros(priced.discount, lang === 'fr' ? 'fr-FR' : 'en-GB')}`
+    : ''
   const metadata = {
     booking_id: bookingId, suite: priced.suite, arrival: priced.arrival, departure: priced.departure, guests: String(priced.guests),
     breakfast: breakfast ? 'oui' : 'non', spa_callback: spaCallback ? 'oui' : 'non',
+    winter_discount: String(priced.discount),
   }
   const breakfastLine = lang === 'fr'
     ? `${priced.guests} pers. × ${priced.nights} nuit${priced.nights > 1 ? 's' : ''}`
@@ -136,7 +143,7 @@ export async function POST(request: Request) {
       custom_text: { submit: { message: CANCELLATION_TERMS[lang] } },
       expires_at: Math.floor(Date.now() / 1000) + SESSION_MINUTES * 60,
       line_items: [
-        { quantity: 1, price_data: { currency: CURRENCY, unit_amount: priced.lodging, product_data: { name: `${suiteName} — Château Latour Ségur`, description: stay } } },
+        { quantity: 1, price_data: { currency: CURRENCY, unit_amount: priced.lodging, product_data: { name: `${suiteName} — Château Latour Ségur`, description: stay + offerLine } } },
         ...(priced.breakfast > 0 ? [{ quantity: priced.guests * priced.nights, price_data: { currency: CURRENCY, unit_amount: BREAKFAST_PER_GUEST_NIGHT, product_data: { name: lang === 'fr' ? 'Petit-déjeuner' : 'Breakfast', description: breakfastLine } } }] : []),
         ...(priced.touristTax > 0 ? [{ quantity: 1, price_data: { currency: CURRENCY, unit_amount: priced.touristTax, product_data: { name: lang === 'fr' ? 'Taxe de séjour' : 'Tourist tax' } } }] : []),
       ],

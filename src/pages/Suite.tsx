@@ -10,7 +10,8 @@ import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
 import { GIFT_URL, SITE_URL, contact, guestReviews, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
-import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
+import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, breakfastIncluded, formatEuros, offerPrice, winterOfferText } from '../lib/pricing'
+import { useWinterOffer } from '../lib/winterOffer'
 import { track } from '../lib/track'
 import { ui } from '../lib/ui'
 import { guidesIndexPaths } from '../lib/guides'
@@ -83,6 +84,8 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
   const rate = RATES[id]
   const price = p.fromPerNight(formatEuros(rate.night, locales[lang]))
   const minNights = rate.minNights ?? MIN_NIGHTS
+  const offerOn = useWinterOffer()
+  const offer = winterOfferText(lang)
   const [booking, setBooking] = useState(false)
   const [link, setLink] = useState<BookingLink | null>(null)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
@@ -188,6 +191,10 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
             </div>
             <aside className="suite-book" aria-label={p.book}>
               <p className="suite-book-price"><span>{p.from}</span><strong>{formatEuros(rate.night, locales[lang])}</strong><span>{p.perNight}</span></p>
+              {offerOn && <div className="suite-book-offer">
+                <p className="suite-book-offer-price"><span className="winter-offer-name">{offer.name}</span>{p.offerNight(formatEuros(offerPrice(rate.night), locales[lang]))}</p>
+                <p className="suite-book-offer-terms">{offer.terms} {offer.auto}</p>
+              </div>}
               {rate.breakfastIncluded && <p className="suite-book-min suite-book-breakfast">{p.breakfastOffered}</p>}
               {minNights > 1 && <p className="suite-book-min">{p.minNights(minNights)}</p>}
               <p className="suite-rating"><Star size={12} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />{ratingLabel(lang)}</p>
@@ -204,7 +211,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
           </nav>
         </main>
 
-        <aside className="suite-mobile-bar" aria-label={p.bookShort}><span><strong>{label}</strong>{price}</span><button className="button button-burgundy" onClick={() => setBooking(true)}>{p.bookShort}</button></aside>
+        <aside className="suite-mobile-bar" aria-label={p.bookShort}><span><strong>{label}</strong>{price}{offerOn && <em className="suite-mobile-offer">{p.offerMobile}</em>}</span><button className="button button-burgundy" onClick={() => setBooking(true)}>{p.bookShort}</button></aside>
 
         <footer className="suite-footer">
           <div className="page-width">

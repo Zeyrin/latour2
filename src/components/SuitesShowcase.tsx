@@ -5,6 +5,7 @@ import { suiteDetails, suitePhotos, suites, type Universe } from '../lib/content
 import { suitePaths, type Lang } from '../lib/i18n'
 import { RATES, formatEuros } from '../lib/pricing'
 import { payUi, ui } from '../lib/ui'
+import { WinterOfferBanner } from './WinterOffer'
 
 /**
  * Bloc « Se sentir ailleurs, se sentir chez soi » de l'accueil : le texte des suites et les cinq suites en photo.
@@ -36,6 +37,8 @@ export function SuitesShowcase({ universe, lang }: { universe: Universe; lang: L
             <ul>{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </div>
         </div>
+
+        <WinterOfferBanner lang={lang} className="showcase-offer" />
 
         <div className="showcase-track" ref={track} onScroll={onScroll}>
           {list.map((suite, index) => {

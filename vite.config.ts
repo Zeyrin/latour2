@@ -19,6 +19,9 @@ export default defineConfig(async ({ mode }) => {
     processEnvDefines[`process.env.${key}`] = JSON.stringify(value);
   }
 
+  // Jour du déploiement (heure de Paris) : sert à afficher sans décalage les mentions datées des pages pré-générées (offre d'hiver).
+  processEnvDefines['process.env.BUILD_DAY'] = JSON.stringify(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date()));
+
   return {
     plugins,
     envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
