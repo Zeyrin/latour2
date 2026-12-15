@@ -12,7 +12,7 @@
 // Un e-mail qui échoue n'empêche jamais la réservation : l'erreur est seulement notée dans les journaux.
 
 import { Resend } from 'resend'
-import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros, stayOffer, winterOfferText } from '../../src/lib/pricing.js'
+import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros, postponeUsed, stayOffer, winterOfferText } from '../../src/lib/pricing.js'
 import { GOOGLE_REVIEW_URL } from '../../src/lib/google.js'
 import type { BookingRow } from './supabase.js'
 
@@ -248,9 +248,14 @@ export function sendGuestManageEmail(booking: BookingRow, event: ManageEvent) {
     ...(event.previous ? [[fr ? 'Avant' : 'Before', previousLine(event.previous, locale, fr)] as [string, string]] : []),
   ]
   const intro = fr ? `Bonjour ${firstName}, voici votre séjour modifié.` : `Hello ${firstName}, here is your updated stay.`
-  const terms = fr
-    ? 'Vous pouvez encore annuler ou modifier gratuitement jusqu’à la fin des 24 h qui suivent votre réservation initiale.'
-    : 'You can still cancel or change for free until 24 hours after your original booking.'
+  const postponed = postponeUsed(booking.paid_at, booking.changed_at)
+  const terms = postponed
+    ? (fr
+      ? 'Votre report gratuit est utilisé : ce séjour n’est plus remboursable ni modifiable en ligne. Pour toute question, appelez-nous.'
+      : 'Your free date change has been used: this stay is no longer refundable or changeable online. For any question, please call us.')
+    : fr
+      ? 'Vous pouvez encore annuler ou modifier gratuitement jusqu’à la fin des 24 h qui suivent votre réservation initiale.'
+      : 'You can still cancel or change for free until 24 hours after your original booking.'
   const link = booking.manage_token ? manageUrl(booking) : null
   return send('guest-changed', {
     to: booking.email,
@@ -283,7 +288,9 @@ export function sendOwnerManageAlert(booking: BookingRow, event: ManageEvent) {
   const [title, intro, subject] = event.kind === 'cancelled'
     ? [`Annulation · ${suiteName(booking.suite)}`, 'Le client a annulé sa réservation depuis le site, dans les 24 h. Les dates sont libérées sur le site et dans Beds24.', `Annulation : ${booking.name}, ${suiteName(booking.suite)}`]
     : event.kind === 'changed'
-      ? [`Modification · ${suiteName(booking.suite)}`, 'Le client a modifié sa réservation depuis le site, dans les 24 h. Beds24 est mis à jour.', `Modification : ${booking.name}, ${suiteName(booking.suite)}`]
+      ? postponeUsed(booking.paid_at, booking.changed_at)
+        ? [`Report · ${suiteName(booking.suite)}`, 'Le client a reporté ses dates depuis le site (report gratuit, une fois, après les 24 h ; rien n’est remboursé). Beds24 est mis à jour.', `Report : ${booking.name}, ${suiteName(booking.suite)}`]
+        : [`Modification · ${suiteName(booking.suite)}`, 'Le client a modifié sa réservation depuis le site, dans les 24 h. Beds24 est mis à jour.', `Modification : ${booking.name}, ${suiteName(booking.suite)}`]
       : ['Modification refusée', `Le client a payé un supplément pour modifier sa réservation, mais ce n’était plus possible (${escape(event.reason ?? 'dates prises')}). Le supplément lui est remboursé ; sa réservation d’origine ci-dessous reste valable. Prévenez-le si besoin.`, `Modification impossible : ${booking.name}`]
   const outro = `Réservation ${escape(booking.id)}.`
   return send('owner-manage', {

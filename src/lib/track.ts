@@ -4,6 +4,7 @@
  * - suite_view       fiche suite affichée            { suite, lang }
  * - booking_open     formulaire de réservation ouvert { universe, suite, page, lang }
  * - booking_dates    dates du séjour choisies         { suite, nights, lang }
+ * - booking_details  début de saisie des coordonnées  { suite, nights, lang }
  * - checkout_start   départ vers le paiement Stripe   { suite, nights, guests, amount, lang }
  * - checkout_error   paiement refusé avant Stripe     { suite, error, lang }
  * - checkout_cancel  retour de Stripe sans payer      { lang }

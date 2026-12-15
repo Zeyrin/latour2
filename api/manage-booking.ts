@@ -2,7 +2,8 @@
 //   GET  ?t=…                                  état de la réservation + dates indisponibles pour une modification
 //   POST { t, action: 'cancel' }               annulation avec remboursement intégral (24 h après le paiement)
 //   POST { t, action: 'change', suite, arrival, departure, guests }
-//                                              modification : appliquée tout de suite, ou { url } pour payer la différence
+//                                              modification (24 h) ou report gratuit (une fois, jusqu'à 7 jours avant) :
+//                                              appliquée tout de suite, ou { url } pour payer la différence
 //   POST { t, action: 'confirm', session }     retour de Stripe après le paiement d'un supplément
 // Voir api/_lib/manage.ts pour les règles. Ne renvoie aucune coordonnée du client.
 
@@ -35,7 +36,7 @@ async function bookingByToken(token: string) {
 
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore })
 
-const STATUS: Record<string, number> = { not_found: 404, deadline: 409, status: 409, unavailable: 409, stale: 409, same: 400, refund: 502, payment: 502 }
+const STATUS: Record<string, number> = { not_found: 404, deadline: 409, status: 409, unavailable: 409, stale: 409, same: 400, dates_only: 400, refund: 502, payment: 502 }
 
 export async function GET(request: Request) {
   if (!stripeConfigured() || !supabaseConfig()) return reply({ error: 'disabled' }, 503)
@@ -45,7 +46,7 @@ export async function GET(request: Request) {
     const booking = await bookingByToken(token)
     if (!booking) return reply({ error: 'not_found' }, 404)
     const view = manageView(booking)
-    const blocks = view.can_manage ? withoutOwnStay(await select<Block[]>('availability?select=resource,start_date,end_date'), booking) : []
+    const blocks = view.can_manage || view.can_postpone ? withoutOwnStay(await select<Block[]>('availability?select=resource,start_date,end_date'), booking) : []
     return reply({ booking: view, blocks })
   } catch (error) {
     console.error('manage-booking', error)

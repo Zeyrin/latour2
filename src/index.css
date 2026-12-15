@@ -345,6 +345,10 @@ em{font-weight:300}
 .dates-fieldset{margin-bottom:28px}
 .dates-summary{min-height:24px;margin-top:12px;font-size:16px;font-weight:300;color:var(--wine)}
 .dates-summary strong{font-weight:400}
+.dates-total{margin:6px 0 0;font-size:16px;font-weight:400;color:var(--wine)}
+.booking-trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:14px 0 4px;font-size:14px;color:var(--wine)}
+.booking-trust>span,.booking-trust>a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.booking-trust a{color:inherit;text-decoration:none}.booking-trust a strong{font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .dates-error{color:#9b2c1c;font-weight:400}
 .dates-note{font-size:13px;line-height:1.5;font-weight:300;font-style:italic;color:#71685c;margin-top:4px}
 .form-field textarea{resize:vertical;line-height:1.5;min-height:88px;max-height:240px}
