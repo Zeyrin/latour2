@@ -184,6 +184,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
       if (lenisRef.current) lenisRef.current.scrollTo(target, { force: true })
       else target.scrollIntoView({ behavior: 'auto' })
       window.history.replaceState(null, '', `#${id}`)
+      // « Tarifs & infos pratiques » : le bloc replié s'ouvre (voir PracticalInfo).
+      if (id === 'infos') window.dispatchEvent(new HashChangeEvent('hashchange'))
     }, 80)
   }
 
