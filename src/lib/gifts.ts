@@ -194,20 +194,3 @@ export const giftText = {
   },
 }
 
-/**
- * Bandeau discret des cartes cadeaux sur l'accueil (une ligne entre deux filets, sous la photo d'accueil).
- * Pour une autre période (Saint-Valentin, fête des mères…) : changer les dates et les textes.
- * Affiché du `from` au `until` inclus (AAAA-MM-JJ), vérifié par le navigateur : il disparaît seul après `until`.
- */
-export const giftBanner = {
-  from: '2026-12-01',
-  until: '2026-12-24',
-  text: {
-    fr: { name: 'Noël', line: 'Offrez une nuit au château ou un moment au spa.', link: 'Les cartes cadeaux' },
-    en: { name: 'Christmas', line: 'Give a night at the château or a spa treat.', link: 'Gift vouchers' },
-  } satisfies Record<Lang, { name: string; line: string; link: string }>,
-}
-
-export function giftBannerVisible(day: string = new Date().toISOString().slice(0, 10)) {
-  return day >= giftBanner.from && day <= giftBanner.until
-}

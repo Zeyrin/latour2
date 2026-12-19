@@ -1,13 +1,6 @@
-/* Ajouts issus de l'analyse des statistiques (déc. 2026) : bandeau cartes cadeaux, ligne « spa offert », version anglaise, formulaire. */
+/* Ajouts issus de l'analyse des statistiques (déc. 2026) : ligne vers les suites dans le spa, version anglaise, formulaire. */
 
-/* Bandeau saisonnier des cartes cadeaux : une ligne entre deux filets, sous la photo d'accueil. */
-.gift-banner{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 18px;margin:34px auto 0;padding:13px 0;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);font-size:16px;line-height:1.5;font-weight:300;color:#5d4636;text-align:center}
-.gift-banner-name{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine);white-space:nowrap}
-.gift-banner a{display:inline-flex;align-items:center;gap:6px;color:var(--wine);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
-.gift-banner + .universes-section{padding-top:64px}
-@media(max-width:700px){.gift-banner{font-size:15px;margin-top:24px}.gift-banner-name{flex-basis:100%}.gift-banner + .universes-section{padding-top:48px}}
-
-/* Spa : ligne « en réservant ici, accès au spa offert » sous le lien du chapitre, vers les suites. */
+/* Spa : ligne « Envie de rester pour la nuit ? Voir les suites » sous le lien du chapitre. */
 .chapter-copy>p.chapter-perk{margin:22px 0 0;font-size:15px;line-height:1.5;opacity:.9}
 .chapter-perk a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
 

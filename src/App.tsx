@@ -13,11 +13,10 @@ import { Seo } from './components/Seo'
 import { MomentNotice } from './components/MomentNotice'
 import { SuitesShowcase } from './components/SuitesShowcase'
 import { PracticalInfo } from './components/PracticalInfo'
-import { GiftBanner } from './components/GiftBanner'
 import { faqItems } from './lib/faq'
 import { GIFT_URL, SITE_URL, SPA_URL, spaUrl, contact, ratingLabel, escapes, galleryPhotos, suiteCommon, suitePhotos, suites, universes, type SuiteId, type GalleryFilter, type GalleryPhoto, type Universe, type UniverseId } from './lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from './lib/i18n'
-import { DIRECT_PERK_LINE, RATES, formatEuros } from './lib/pricing'
+import { RATES, formatEuros } from './lib/pricing'
 import { ui } from './lib/ui'
 import { readBookingLink, type BookingLink } from './lib/deeplink'
 import { guidesIndexPaths } from './lib/guides'
@@ -37,7 +36,7 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
 }
 
 /** Le bouton du chapitre ouvre une fiche (`onDiscover`) ou suit un lien (`href`, externe si `external`). */
-/** `perk` : petite ligne sous le bouton, qui renvoie vers les suites (ex. l'accès au spa offert en réservant ici). */
+/** `perk` : petite ligne sous le bouton, qui renvoie vers les suites du château. */
 function Chapter({ universe, caption, onDiscover, href, external, newWindow, perk }: { universe: Universe; caption: string; onDiscover?: () => void; href?: string; external?: boolean; newWindow: string; perk?: { text: string; link: string } }) {
   const action = <>{universe.action}<span className="arrow-circle"><ArrowUpRight size={20} strokeWidth={1.25} /></span></>
   return (
@@ -54,7 +53,7 @@ function Chapter({ universe, caption, onDiscover, href, external, newWindow, per
           <p>{universe.detail}</p>
           <ul className="chapter-features">{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           {href && !external ? <Link className="text-link" to={href}>{action}</Link> : href ? <a className="text-link" href={href} target="_blank" rel="noopener" aria-label={`${universe.action} ${newWindow}`}>{action}</a> : <button className="text-link" onClick={onDiscover}>{action}</button>}
-          {perk && <p className="chapter-perk">{perk.text} · <a href="#les-suites">{perk.link} <ArrowDown size={13} strokeWidth={1.5} aria-hidden="true" /></a></p>}
+          {perk && <p className="chapter-perk">{perk.text} <a href="#les-suites">{perk.link} <ArrowDown size={13} strokeWidth={1.5} aria-hidden="true" /></a></p>}
         </Reveal>
       </div>
     </section>
@@ -244,8 +243,6 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
           </div>
         </section>
 
-        <GiftBanner lang={lang} />
-
         <section className="universes-section section-space" id="univers" aria-labelledby="universes-heading">
           <div className="page-width">
             <Reveal className="section-heading triptych-heading">
@@ -282,7 +279,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
 
         <div className="chapters">{langUniverses.map((universe) => <Fragment key={universe.id}>
           {universe.id === 'suites' && <SuitesShowcase universe={universe} lang={lang} />}
-          {universe.id === 'spa' && <Chapter universe={universe} caption={t.photoCaption} href={spaUrl('chapitre', lang)} external newWindow={t.newWindow} perk={{ text: DIRECT_PERK_LINE[lang], link: t.seeSuites }} />}
+          {universe.id === 'spa' && <Chapter universe={universe} caption={t.photoCaption} href={spaUrl('chapitre', lang)} external newWindow={t.newWindow} perk={{ text: t.stayNight, link: t.seeSuites }} />}
           {universe.id === 'evenements' && <Chapter universe={universe} caption={t.photoCaption} href={eventsPaths[lang]} newWindow={t.newWindow} />}
         </Fragment>)}</div>
 
