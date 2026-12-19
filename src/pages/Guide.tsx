@@ -208,6 +208,7 @@ export function GuidePage({ id, lang = 'fr' }: { id: GuideId; lang?: Lang }) {
     if (typeof block === 'string') return <p key={index}>{richText(block, lang)}</p>
     if ('h2' in block) return <h2 key={index}>{block.h2}</h2>
     if ('list' in block) return <ul key={index}>{block.list.map((item) => <li key={item}>{richText(item, lang)}</li>)}</ul>
+    if ('image' in block) return <figure key={index} className="guide-figure"><Picture name={block.image} alt={block.alt} sizes="(max-width: 900px) 100vw, 60vw" />{block.caption && <figcaption>{block.caption}</figcaption>}</figure>
     return <SuiteCard key={index} id={block.suite} note={block.text} lang={lang} onBook={booking.open} />
   }
 
