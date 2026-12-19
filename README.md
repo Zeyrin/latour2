@@ -117,7 +117,7 @@ Le navigateur ne détient aucune clé Supabase : toutes les lectures et écritur
 <details>
 <summary><b>Domaine à partager : chateaulatoursegur.com</b></summary>
 
-Le site vit sur `www.chambredhotesaintemilion.fr`, qui reste l'adresse canonique pour Google. Tout ce qu'on partage aux clients (QR codes, Instagram, signatures, Google, Booking, Stripe, e-mails) affiche `chateaulatoursegur.com`, qui redirige en 301 vers la même page du site.
+Le site vit sur `www.chambredhotesaintemilion.fr`, qui reste l'adresse canonique pour Google. Une fois la redirection ci-dessous en place, tout ce qu'on partage aux clients (QR codes, Instagram, signatures, Google, Booking, Stripe, e-mails via `SHARE_URL` dans `api/_lib/email.ts`) affichera `chateaulatoursegur.com`, qui redirigera en 301 vers la même page du site. En attendant, on garde `www.chambredhotesaintemilion.fr`.
 
 Pour que la redirection garde le chemin (`chateaulatoursegur.com/suites/bois` → `…/suites/bois`) :
 
