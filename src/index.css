@@ -803,7 +803,7 @@ em{font-weight:300}
 
 /* Accueil harmonisé (déc. 2026) : 01 Les suites prend l'en-tête des chapitres 02 et 03 ; « En pratique » se replie. */
 .showcase-head{grid-template-columns:1fr;row-gap:24px;align-items:start}
-.showcase-intro{max-width:760px}
+.showcase-intro{max-width:none}
 .showcase-copy{padding:0;grid-row:auto!important;grid-column:auto!important}
 .showcase-head .showcase-copy h2{font-size:44px;line-height:1.12;letter-spacing:-1.4px;margin-bottom:0}
 .showcase-head .showcase-copy h2 em{display:inline;color:inherit}
