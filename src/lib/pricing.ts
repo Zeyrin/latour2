@@ -77,18 +77,19 @@ export function postponeUsed(paidAt: string | null | undefined, changedAt: strin
 }
 
 /**
- * Avantage réservé aux réservations faites sur le site (choisi par le château le 2026-12-11) : un accès au spa offert.
- * Mettre la durée ou le contenu dans SPA_ACCESS_DETAIL (ex. { fr: '1 h pour deux', en: '1 hour for two' }) quand le château l'aura fixé.
+ * Avantage réservé aux réservations faites sur le site : un départ tardif offert
+ * (choisi par donkey le 2026-12-19, à la place de l'accès au spa offert du 2026-12-11).
+ * Mettre l'heure dans PERK_DETAIL (ex. { fr: 'jusqu’à 14 h', en: 'until 2 pm' }) quand le château l'aura fixée.
  */
-export const SPA_ACCESS_DETAIL = null as { fr: string; en: string } | null
+export const PERK_DETAIL = null as { fr: string; en: string } | null
 export const DIRECT_PERK = {
-  fr: `Accès au spa offert${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.fr})` : ''}`,
-  en: `Complimentary spa access${SPA_ACCESS_DETAIL ? ` (${SPA_ACCESS_DETAIL.en})` : ''}`,
+  fr: `Départ tardif offert${PERK_DETAIL ? ` (${PERK_DETAIL.fr})` : ''}`,
+  en: `Complimentary late checkout${PERK_DETAIL ? ` (${PERK_DETAIL.en})` : ''}`,
 } as const
 /** Ligne du récapitulatif de prix (suivie de « Offert »). */
 export const DIRECT_PERK_ITEM = {
-  fr: `Accès au spa${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.fr}` : ''}`,
-  en: `Spa access${SPA_ACCESS_DETAIL ? ` · ${SPA_ACCESS_DETAIL.en}` : ''}`,
+  fr: `Départ tardif${PERK_DETAIL ? ` · ${PERK_DETAIL.fr}` : ''}`,
+  en: `Late checkout${PERK_DETAIL ? ` · ${PERK_DETAIL.en}` : ''}`,
 } as const
 /** Libellé court près des boutons Réserver. */
 export const DIRECT_PERK_LINE = {
