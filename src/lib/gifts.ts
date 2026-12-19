@@ -193,3 +193,4 @@ export const giftText = {
     bookSelf: 'Or book a suite for yourself',
   },
 }
+

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, Copy, Mail, Phone, Star } from 'lucide-react'
+import { ArrowRight, Check, Copy, Mail, Phone, Plus, Star } from 'lucide-react'
 import { contact, ratingLabel, suites, universes, type SuiteId, type UniverseId } from '../lib/content'
 import { Link } from 'react-router-dom'
 import { locales, paths, useLang, type Lang } from '../lib/i18n'
@@ -117,6 +117,8 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
   const [guests, setGuests] = useState(initialGuests)
   const [breakfast, setBreakfast] = useState(false)
   const [spaCallback, setSpaCallback] = useState(false)
+  // Message facultatif replié pour les suites (un champ de moins avant le paiement) ; toujours ouvert pour un devis.
+  const [messageClicked, setMessageOpen] = useState(false)
   const p = payUi[lang]
   const datesRef = useRef<HTMLFieldSetElement>(null)
   const suitesRef = useRef<HTMLFieldSetElement>(null)
@@ -125,6 +127,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
   const resources = resourcesFor(universe, suite)
   const nights = arrival && departure ? nightsBetween(arrival, departure) : 0
   const online = universe === 'suites'
+  const messageOpen = messageClicked || !online || Boolean(initialMessage) || Boolean(savedValues.message)
   // Même date du jour que le serveur (heure de Paris), quel que soit le fuseau du visiteur.
   const firstBookable = addDays(parisToday(), MIN_DAYS_BEFORE_ARRIVAL)
   const maxGuests = online && isPricedSuite(suite) ? RATES[suite].maxGuests : 500
@@ -378,13 +381,6 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
           </div>
           {online && Number(guests) > maxGuests && <small id="guests-error" className="dates-error">{p.maxGuests(maxGuests)}</small>}
         </div>
-        <div className="form-grid" onFocus={trackDetails}>
-          <label className="form-field"><span>{t.firstName} <span aria-hidden="true">*</span></span><input id="booking-given-name" name="given-name" autoComplete="given-name" required maxLength={50} defaultValue={savedValues['given-name'] || ''} placeholder={t.firstNamePlaceholder} /></label>
-          <label className="form-field"><span>{t.lastName} <span aria-hidden="true">*</span></span><input id="booking-family-name" name="family-name" autoComplete="family-name" required maxLength={50} defaultValue={savedValues['family-name'] || ''} placeholder={t.lastNamePlaceholder} /></label>
-          <label className="form-field"><span>{t.email} <span aria-hidden="true">*</span></span><input id="booking-email" name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={savedValues.email || ''} placeholder={t.emailPlaceholder} /></label>
-          <label className="form-field"><span>{t.phone}</span><input id="booking-tel" type="tel" name="phone" autoComplete="tel" maxLength={40} defaultValue={savedValues.phone || ''} placeholder={t.phonePlaceholder} /></label>
-          <label className="form-field form-field-wide"><span>{t.message}</span><textarea id="booking-message" name="message" autoComplete="off" rows={3} maxLength={2000} defaultValue={savedValues.message ?? initialMessage} placeholder={t.messagePlaceholder} /></label>
-        </div>
         {universe === 'suites' && <fieldset className="universe-fieldset booking-options">
           <legend>{t.options}</legend>
           {(BREAKFAST_PER_GUEST_NIGHT > 0 || breakfastFree) && <label className={`booking-option ${breakfast || breakfastFree ? 'is-selected' : ''} ${breakfastFree ? 'is-included' : ''}`}>
@@ -406,8 +402,6 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
             <span className="booking-option-check" aria-hidden="true"><Check size={13} strokeWidth={2} /></span>
           </label>
         </fieldset>}
-        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
-        <p className="form-note consent-note">{t.consent} <Link to={paths.privacy[lang]} target="_blank">{t.privacyLink}</Link></p>
         {online && currentQuote && <dl className="price-summary" aria-label={p.summary}>
           <div><dt>{p.lodging(currentQuote.nights)}</dt><dd>{currentQuote.discount > 0 && <><s aria-label={p.usualPrice(money(currentQuote.lodgingFull))}>{money(currentQuote.lodgingFull)}</s> </>}{money(currentQuote.lodging)}</dd></div>
           {currentQuote.discount > 0 && <div className="price-offer">
@@ -423,6 +417,18 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         {online && currentQuote && currentQuote.discount > 0 && <p className="booking-offer-saving">{p.offerSaving(money(currentQuote.discount))} <span>{offer.auto}</span></p>}
         {online && currentQuote && currentQuote.discount === 0 && offerOn && currentQuote.arrival <= WINTER_OFFER.lastNight && currentQuote.departure > WINTER_OFFER.firstNight && <p className="booking-offer-saving is-none">{p.offerNone}</p>}
         {online && currentQuote && <p className="form-note booking-cancellation">{p.cancellation}</p>}
+        {/* Coordonnées en dernier, juste au-dessus du bouton de paiement : le prix et les options sont déjà réglés. */}
+        <div className="form-grid" onFocus={trackDetails} onInput={trackDetails}>
+          <label className="form-field"><span>{t.firstName} <span aria-hidden="true">*</span></span><input id="booking-given-name" name="given-name" autoComplete="given-name" required maxLength={50} defaultValue={savedValues['given-name'] || ''} placeholder={t.firstNamePlaceholder} /></label>
+          <label className="form-field"><span>{t.lastName} <span aria-hidden="true">*</span></span><input id="booking-family-name" name="family-name" autoComplete="family-name" required maxLength={50} defaultValue={savedValues['family-name'] || ''} placeholder={t.lastNamePlaceholder} /></label>
+          <label className="form-field"><span>{t.email} <span aria-hidden="true">*</span></span><input id="booking-email" name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={savedValues.email || ''} placeholder={t.emailPlaceholder} /></label>
+          <label className="form-field"><span>{t.phone}</span><input id="booking-tel" type="tel" name="phone" autoComplete="tel" maxLength={40} defaultValue={savedValues.phone || ''} placeholder={t.phonePlaceholder} /></label>
+          {messageOpen
+            ? <label className="form-field form-field-wide"><span>{t.message}</span><textarea id="booking-message" name="message" autoComplete="off" rows={3} maxLength={2000} defaultValue={savedValues.message ?? initialMessage} placeholder={t.messagePlaceholder} /></label>
+            : <button type="button" className="form-add-message" onClick={() => setMessageOpen(true)}><Plus size={14} strokeWidth={1.5} aria-hidden="true" /> {p.addMessage}</button>}
+        </div>
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
+        <p className="form-note consent-note">{t.consent} <Link to={paths.privacy[lang]} target="_blank">{t.privacyLink}</Link></p>
         {/* Réassurance juste avant de payer : note Google et une voix humaine. */}
         {online && <p className="booking-trust">
           <span><Star size={14} strokeWidth={1.4} aria-hidden="true" /> {ratingLabel(lang)}</span>
