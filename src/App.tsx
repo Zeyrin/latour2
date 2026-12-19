@@ -42,7 +42,7 @@ function Chapter({ universe, caption, onDiscover, href, external, newWindow }: {
     <section className={`chapter chapter-${universe.id}`} id={universe.id} aria-labelledby={`heading-${universe.id}`}>
       <div className="chapter-inner page-width">
         <Reveal className="chapter-visual">
-          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /><span className="image-index">{universe.number} <span>/</span> 03</span></div>
+          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /></div>
           <span className="photo-caption">{universe.art} — {caption}</span>
         </Reveal>
         <Reveal className="chapter-copy" delay={0.12}>

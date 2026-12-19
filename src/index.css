@@ -156,8 +156,6 @@ em{font-weight:300}
 .chapter-image-wrap img{height:100%;width:100%;filter:saturate(.7);transition:transform 1.6s cubic-bezier(.22,1,.36,1)}
 .chapter-image-wrap:hover img{transform:scale(1.035)}
 .chapter-suites .chapter-image-wrap img{object-position:60% 50%}
-.image-index{position:absolute;bottom:21px;left:24px;color:#fff9ed;font-family:var(--sans);font-size:9px;letter-spacing:1.5px}
-.image-index>span{margin:0 9px;opacity:.5}
 .photo-caption{display:block;margin-top:15px;font-family:var(--sans);font-size:7px;letter-spacing:1.3px;text-transform:uppercase;color:#74624f}
 .chapter-copy{padding:11px 10px 27px 80px}
 .chapter-copy .eyebrow{display:flex;align-items:center;gap:21px;letter-spacing:1.5px;font-size:9px;color:#755c48;margin-bottom:26px}
