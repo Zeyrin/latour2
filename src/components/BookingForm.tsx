@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Check, Copy, Mail, Phone } from 'lucide-react'
-import { contact, suites, universes, type SuiteId, type UniverseId } from '../lib/content'
+import { ArrowRight, Check, Copy, Mail, Phone, Star } from 'lucide-react'
+import { contact, ratingLabel, suites, universes, type SuiteId, type UniverseId } from '../lib/content'
 import { Link } from 'react-router-dom'
 import { locales, paths, useLang, type Lang } from '../lib/i18n'
 import { bookingUi, payUi } from '../lib/ui'
-import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote } from '../lib/pricing'
+import { BREAKFAST_PER_GUEST_NIGHT, MIN_DAYS_BEFORE_ARRIVAL, breakfastIncluded, RATES, formatEuros, isPricedSuite, parisToday, quote, type Quote, DIRECT_PERK_ITEM, WINTER_OFFER, winterOfferText, winterOfferVisible } from '../lib/pricing'
 import { AvailabilityCalendar } from './AvailabilityCalendar'
+import { track } from '../lib/track'
 import { addDays, freeResource, isBooked, nightsBetween, type AvailabilityBlock } from '../lib/availability'
 
 interface BookingFormProps {
@@ -25,6 +26,11 @@ const SPA_PHOTO = '/images/spa-bain-small.webp'
 function dateLabel(value: string, lang: Lang) {
   if (!value) return bookingUi[lang].toAgree
   return new Intl.DateTimeFormat(locales[lang], { dateStyle: 'long' }).format(new Date(`${value}T12:00:00`))
+}
+
+/** « dim. 10 janv. » : nuits concernées par l'offre d'hiver, dans le récapitulatif. */
+function shortNight(value: string, lang: Lang) {
+  return new Intl.DateTimeFormat(locales[lang], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${value}T12:00:00Z`))
 }
 
 function resourcesFor(universe: UniverseId | undefined, suite: SuiteId | '') {
@@ -127,6 +133,10 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
   const priced = online && suite && arrival && departure ? quote(suite, arrival, departure, Number(guests), parisToday(), { breakfast }) : null
   const currentQuote: Quote | null = priced && !('error' in priced) ? priced : null
   const money = (cents: number) => formatEuros(cents, locales[lang])
+  // Offre d'hiver (−20 % du dimanche au jeudi) : annoncée tant que la période n'est pas finie, déduite automatiquement du prix.
+  const offerOn = online && winterOfferVisible()
+  const offer = winterOfferText(lang)
+  const offerNights = currentQuote ? currentQuote.nightly.filter((night) => night.price < night.full) : []
 
   useEffect(() => {
     let active = true
@@ -138,9 +148,26 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
       if (linkDatesOk && result && !freeResource(result, resourcesFor(initialUniverse, initialSuite ?? ''), initialArrival, initialDeparture || addDays(initialArrival, 1))) changeDates('', '')
     })
     void loadOnlineBooking().then((enabled) => { if (active) setOnlineOff(!enabled) })
+    track('booking_open', { universe: initialUniverse ?? 'choix', suite: initialSuite || 'aucune', page: window.location.pathname, lang })
     return () => { active = false }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, au chargement du formulaire
   }, [])
+
+  // Statistiques : une fois par ouverture du formulaire, quand les dates du séjour sont choisies.
+  const datesTracked = useRef(false)
+  useEffect(() => {
+    if (!online || !arrival || !departure || datesTracked.current) return
+    datesTracked.current = true
+    track('booking_dates', { suite: suite || 'aucune', nights, lang })
+  }, [online, arrival, departure, suite, nights, lang])
+
+  // Statistiques : le visiteur commence à remplir ses coordonnées (entre le choix des dates et le paiement).
+  const detailsTracked = useRef(false)
+  function trackDetails() {
+    if (!online || detailsTracked.current) return
+    detailsTracked.current = true
+    track('booking_details', { suite: suite || 'aucune', nights, lang })
+  }
 
   async function refreshAvailability() {
     const result = await loadAvailability()
@@ -195,6 +222,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
       })
       const body = await response.json().catch(() => ({})) as { url?: string; error?: string }
       if (response.ok && body.url) {
+        track('checkout_start', { suite, nights, guests: Number(values.get('guests')), amount: currentQuote ? Math.round(currentQuote.total / 100) : 0, lang })
         window.location.assign(body.url)
         return
       }
@@ -202,6 +230,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         changeDates('', '')
         void refreshAvailability()
       }
+      track('checkout_error', { suite, error: body.error ?? String(response.status), lang })
       setPayError(p.errors[body.error ?? ''] ?? p.errors.default)
     } catch {
       setPayError(p.errors.default)
@@ -309,7 +338,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
           <div className="suite-choices">
             {suites[lang].map((item) => {
               const taken = online && Boolean(item.id) && Boolean(arrival && departure) && !freeResource(blocks, [item.id], arrival, departure)
-              const fromPrice = online && isPricedSuite(item.id) ? `${p.fromPerNight(money(RATES[item.id].night))}${breakfastIncluded(item.id) ? ` · ${p.withBreakfast}` : ''}` : ''
+              const fromPrice = online && isPricedSuite(item.id) ? `${p.fromPerNight(money(RATES[item.id].night))}${breakfastIncluded(item.id) ? ` · ${p.withBreakfast}` : ''}${offerOn ? ` · ${offer.short}` : ''}` : ''
               return <label key={item.id} className={`suite-choice ${suite === item.id ? 'is-selected' : ''} ${taken ? 'is-taken' : ''}`}>
                 <input type="radio" name="suite" value={item.id} checked={suite === item.id} onChange={() => { changeSuite(item.id); setPayError('') }} disabled={taken} required aria-describedby={fromPrice || taken ? `suite-hint-${item.id}` : undefined} />
                 {item.label}
@@ -333,6 +362,9 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
                 ? <>{t.arrivalOn} <strong>{dateLabel(arrival, lang)}</strong>{departure && <> · {t.departureOn} <strong>{dateLabel(departure, lang)}</strong> · {t.nightsCount(nights)}</>}</>
                 : universe && arrival ? <>{t.on} <strong>{dateLabel(arrival, lang)}</strong></> : null}
           </div>
+          {/* Le prix dès le choix des dates, avant de demander les coordonnées (le détail reste en bas, près du bouton). */}
+          {online && universe === 'suites' && departure && currentQuote && !dateError && <p className="dates-total">{p.datesTotal(money(currentQuote.total), currentQuote.guests)}</p>}
+          {offerOn && <p className="booking-offer-note"><strong>{offer.name}</strong> {offer.terms}</p>}
           {universe && availability === 'offline' && <p className="dates-note">{t.offline}</p>}
           {universe && universe !== 'suites' && <p className="dates-note">{t.optional}</p>}
         </fieldset>
@@ -346,7 +378,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
           </div>
           {online && Number(guests) > maxGuests && <small id="guests-error" className="dates-error">{p.maxGuests(maxGuests)}</small>}
         </div>
-        <div className="form-grid">
+        <div className="form-grid" onFocus={trackDetails}>
           <label className="form-field"><span>{t.firstName} <span aria-hidden="true">*</span></span><input id="booking-given-name" name="given-name" autoComplete="given-name" required maxLength={50} defaultValue={savedValues['given-name'] || ''} placeholder={t.firstNamePlaceholder} /></label>
           <label className="form-field"><span>{t.lastName} <span aria-hidden="true">*</span></span><input id="booking-family-name" name="family-name" autoComplete="family-name" required maxLength={50} defaultValue={savedValues['family-name'] || ''} placeholder={t.lastNamePlaceholder} /></label>
           <label className="form-field"><span>{t.email} <span aria-hidden="true">*</span></span><input id="booking-email" name="email" type="email" autoComplete="email" required maxLength={200} defaultValue={savedValues.email || ''} placeholder={t.emailPlaceholder} /></label>
@@ -377,14 +409,25 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }} />
         <p className="form-note consent-note">{t.consent} <Link to={paths.privacy[lang]} target="_blank">{t.privacyLink}</Link></p>
         {online && currentQuote && <dl className="price-summary" aria-label={p.summary}>
-          <div><dt>{p.lodging(currentQuote.nights)}</dt><dd>{money(currentQuote.lodging)}</dd></div>
+          <div><dt>{p.lodging(currentQuote.nights)}</dt><dd>{currentQuote.discount > 0 && <><s aria-label={p.usualPrice(money(currentQuote.lodgingFull))}>{money(currentQuote.lodgingFull)}</s> </>}{money(currentQuote.lodging)}</dd></div>
+          {currentQuote.discount > 0 && <div className="price-offer">
+            <dt>{offer.item} · {offer.nights(offerNights.length)}<small>{offerNights.length <= 7 ? p.offerNights(offerNights.map((night) => shortNight(night.date, lang))) : p.offerNightsMany}</small></dt>
+          </div>}
           {currentQuote.breakfastIncluded
             ? <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{p.breakfastOffered}</dd></div>
             : currentQuote.breakfast > 0 && <div><dt>{p.breakfastSummary(currentQuote.guests, currentQuote.nights)}</dt><dd>{money(currentQuote.breakfast)}</dd></div>}
           {currentQuote.touristTax > 0 && <div><dt>{p.touristTax}</dt><dd>{money(currentQuote.touristTax)}</dd></div>}
+          <div className="price-perk"><dt>{DIRECT_PERK_ITEM[lang]}</dt><dd>{p.perkOffered}</dd></div>
           <div className="price-total"><dt>{p.total}</dt><dd>{money(currentQuote.total)}</dd></div>
         </dl>}
+        {online && currentQuote && currentQuote.discount > 0 && <p className="booking-offer-saving">{p.offerSaving(money(currentQuote.discount))} <span>{offer.auto}</span></p>}
+        {online && currentQuote && currentQuote.discount === 0 && offerOn && currentQuote.arrival <= WINTER_OFFER.lastNight && currentQuote.departure > WINTER_OFFER.firstNight && <p className="booking-offer-saving is-none">{p.offerNone}</p>}
         {online && currentQuote && <p className="form-note booking-cancellation">{p.cancellation}</p>}
+        {/* Réassurance juste avant de payer : note Google et une voix humaine. */}
+        {online && <p className="booking-trust">
+          <span><Star size={14} strokeWidth={1.4} aria-hidden="true" /> {ratingLabel(lang)}</span>
+          <a href={`tel:${contact.phoneLink}`}><Phone size={14} strokeWidth={1.4} aria-hidden="true" /> {p.question} <strong>{contact.phone}</strong></a>
+        </p>}
         <div role="status" className="form-status pay-error">{payError}</div>
         {online && onlineOff && <p className="dates-error booking-offline">{p.unavailable}</p>}
         <button className="button button-burgundy form-submit" type="submit" disabled={paying || (online && onlineOff)} aria-busy={paying || undefined}>
@@ -392,7 +435,7 @@ export function BookingForm({ initialUniverse, initialMessage = '', initialSuite
         </button>
         <p className="form-note">{online ? p.note : t.formNote}</p>
       </form>
-      <a className="booking-phone" href={`tel:${contact.phoneLink}`}><Phone size={15} strokeWidth={1.25} /> {t.callUs} <span>{contact.phone}</span></a>
+      {!online && <a className="booking-phone" href={`tel:${contact.phoneLink}`}><Phone size={15} strokeWidth={1.25} /> {t.callUs} <span>{contact.phone}</span></a>}
     </div>
   )
 }

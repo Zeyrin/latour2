@@ -12,7 +12,8 @@
 // Un e-mail qui échoue n'empêche jamais la réservation : l'erreur est seulement notée dans les journaux.
 
 import { Resend } from 'resend'
-import { CANCELLATION_TERMS, formatEuros } from '../../src/lib/pricing.js'
+import { CANCELLATION_TERMS, DIRECT_PERK, formatEuros, postponeUsed, stayOffer, winterOfferText } from '../../src/lib/pricing.js'
+import { GOOGLE_REVIEW_URL } from '../../src/lib/google.js'
 import type { BookingRow } from './supabase.js'
 
 const TEST_SENDER = 'Château Latour Ségur <onboarding@resend.dev>'
@@ -102,6 +103,14 @@ function layout(title: string, intro: string, rows: [string, string][], outro: s
 const plain = (title: string, rows: [string, string][], ...paragraphs: string[]) =>
   [title, '', ...rows.map(([label, value]) => `${label} : ${value}`), '', ...paragraphs].join('\n')
 
+/** Offre d'hiver (−20 % du dimanche au jeudi) : remise déjà déduite du montant payé, rappelée pour que le client la voie. */
+function offerRows(booking: BookingRow, locale: string, fr: boolean): [string, string][] {
+  const { discount, nights } = stayOffer(booking.suite, booking.arrival, booking.departure)
+  if (!discount) return []
+  const offer = winterOfferText(fr ? 'fr' : 'en')
+  return [[offer.item, `−${formatEuros(discount, locale)} · ${offer.nights(nights)}`]]
+}
+
 function stayRows(booking: BookingRow, locale: string, fr: boolean): [string, string][] {
   return [
     [fr ? 'Suite' : 'Suite', suiteName(booking.suite)],
@@ -111,6 +120,9 @@ function stayRows(booking: BookingRow, locale: string, fr: boolean): [string, st
     [fr ? 'Personnes' : 'Guests', String(booking.guests)],
     ...(booking.breakfast ? [[fr ? 'Petit-déjeuner' : 'Breakfast', fr ? `Inclus, ${booking.guests} pers. × ${booking.nights} nuit${booking.nights > 1 ? 's' : ''}` : `Included, ${booking.guests} × ${booking.nights} night${booking.nights > 1 ? 's' : ''}`] as [string, string]] : []),
     ...(booking.spa_callback ? [['Spa', fr ? 'Nous vous appelons pour vos soins' : 'We will call you about treatments'] as [string, string]] : []),
+    // Toute réservation payée sur le site est directe : l'avantage figure dans la confirmation et dans l'alerte au château.
+    [fr ? 'Réservation directe' : 'Direct booking', DIRECT_PERK[fr ? 'fr' : 'en']],
+    ...offerRows(booking, locale, fr),
     [fr ? 'Montant payé' : 'Amount paid', formatEuros(booking.amount_total, locale)],
   ]
 }
@@ -142,6 +154,38 @@ export function sendGuestConfirmation(booking: BookingRow) {
       html: layout(title, intro, rows, `${escape(terms)}${link ? `<br><br>${button(link, manageLabel)}` : ''}<br><br>${escape(contactLine)}`),
       text: plain(title, rows, terms, ...(link ? [`${manageLabel} : ${link}`] : []), contactLine),
       idempotencyKey: `guest-confirmation/${booking.id}`,
+    },
+    { needsOwnDomain: true },
+  )
+}
+
+/**
+ * Demande d'avis Google, le lendemain du départ (api/_lib/reviews.ts, lancé par la tâche quotidienne).
+ * Rappelle aussi l'avantage de la réservation directe pour le prochain séjour.
+ */
+export function sendReviewRequest(booking: BookingRow) {
+  const fr = booking.lang !== 'en'
+  const firstName = booking.name.split(/\s+/)[0]
+  const title = fr ? 'Merci pour votre séjour' : 'Thank you for staying with us'
+  const intro = fr
+    ? `Bonjour ${firstName}, merci d’avoir séjourné dans la ${suiteName(booking.suite)}. Nous espérons que vous en gardez un beau souvenir.`
+    : `Hello ${firstName}, thank you for staying in the ${suiteName(booking.suite)}. We hope you enjoyed your time with us.`
+  const ask = fr
+    ? 'Si vous avez une minute, votre avis sur Google nous aide énormément : c’est grâce à lui que d’autres voyageurs nous découvrent.'
+    : 'If you have a minute, a Google review helps us enormously: it is how other travellers find us.'
+  const label = fr ? 'Laisser un avis sur Google' : 'Leave a Google review'
+  const next = fr
+    ? `Pour votre prochain séjour, réservez directement sur chateaulatoursegur.com : ${DIRECT_PERK.fr.charAt(0).toLowerCase()}${DIRECT_PERK.fr.slice(1)}.`
+    : `For your next stay, book directly on chateaulatoursegur.com: ${DIRECT_PERK.en.charAt(0).toLowerCase()}${DIRECT_PERK.en.slice(1)}.`
+  const signature = fr ? 'À bientôt, Corinne & André' : 'Hope to see you again, Corinne & André'
+  return send(
+    'review-request',
+    {
+      to: booking.email,
+      subject: fr ? 'Merci pour votre séjour au Château Latour Ségur' : 'Thank you for staying at Château Latour Ségur',
+      html: layout(title, escape(intro), [], `${escape(ask)}<br><br>${button(GOOGLE_REVIEW_URL, label)}<br><br>${escape(next)}<br><br>${escape(signature)}`),
+      text: [title, '', intro, '', ask, `${label} : ${GOOGLE_REVIEW_URL}`, '', next, '', signature].join('\n'),
+      idempotencyKey: `review-request/${booking.id}`,
     },
     { needsOwnDomain: true },
   )
@@ -199,15 +243,21 @@ export function sendGuestManageEmail(booking: BookingRow, event: ManageEvent) {
   const title = fr ? 'Votre réservation est modifiée' : 'Your booking has been changed'
   const rows: [string, string][] = [
     ...stayRows(booking, locale, fr).slice(0, 5),
+    ...offerRows(booking, locale, fr),
     [fr ? 'Nouveau total' : 'New total', money(booking.amount_total)],
     ...(event.extraPaid ? [[fr ? 'Supplément payé' : 'Extra paid', money(event.extraPaid)] as [string, string]] : []),
     ...(event.refunded ? [[fr ? 'Remboursé' : 'Refunded', money(event.refunded)] as [string, string]] : []),
     ...(event.previous ? [[fr ? 'Avant' : 'Before', previousLine(event.previous, locale, fr)] as [string, string]] : []),
   ]
   const intro = fr ? `Bonjour ${firstName}, voici votre séjour modifié.` : `Hello ${firstName}, here is your updated stay.`
-  const terms = fr
-    ? 'Vous pouvez encore annuler ou modifier gratuitement jusqu’à la fin des 24 h qui suivent votre réservation initiale.'
-    : 'You can still cancel or change for free until 24 hours after your original booking.'
+  const postponed = postponeUsed(booking.paid_at, booking.changed_at)
+  const terms = postponed
+    ? (fr
+      ? 'Votre report gratuit est utilisé : ce séjour n’est plus remboursable ni modifiable en ligne. Pour toute question, appelez-nous.'
+      : 'Your free date change has been used: this stay is no longer refundable or changeable online. For any question, please call us.')
+    : fr
+      ? 'Vous pouvez encore annuler ou modifier gratuitement jusqu’à la fin des 24 h qui suivent votre réservation initiale.'
+      : 'You can still cancel or change for free until 24 hours after your original booking.'
   const link = booking.manage_token ? manageUrl(booking) : null
   return send('guest-changed', {
     to: booking.email,
@@ -240,7 +290,9 @@ export function sendOwnerManageAlert(booking: BookingRow, event: ManageEvent) {
   const [title, intro, subject] = event.kind === 'cancelled'
     ? [`Annulation · ${suiteName(booking.suite)}`, 'Le client a annulé sa réservation depuis le site, dans les 24 h. Les dates sont libérées sur le site et dans Beds24.', `Annulation : ${booking.name}, ${suiteName(booking.suite)}`]
     : event.kind === 'changed'
-      ? [`Modification · ${suiteName(booking.suite)}`, 'Le client a modifié sa réservation depuis le site, dans les 24 h. Beds24 est mis à jour.', `Modification : ${booking.name}, ${suiteName(booking.suite)}`]
+      ? postponeUsed(booking.paid_at, booking.changed_at)
+        ? [`Report · ${suiteName(booking.suite)}`, 'Le client a reporté ses dates depuis le site (report gratuit, une fois, après les 24 h ; rien n’est remboursé). Beds24 est mis à jour.', `Report : ${booking.name}, ${suiteName(booking.suite)}`]
+        : [`Modification · ${suiteName(booking.suite)}`, 'Le client a modifié sa réservation depuis le site, dans les 24 h. Beds24 est mis à jour.', `Modification : ${booking.name}, ${suiteName(booking.suite)}`]
       : ['Modification refusée', `Le client a payé un supplément pour modifier sa réservation, mais ce n’était plus possible (${escape(event.reason ?? 'dates prises')}). Le supplément lui est remboursé ; sa réservation d’origine ci-dessous reste valable. Prévenez-le si besoin.`, `Modification impossible : ${booking.name}`]
   const outro = `Réservation ${escape(booking.id)}.`
   return send('owner-manage', {

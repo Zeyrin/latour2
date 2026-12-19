@@ -2,6 +2,18 @@
   "cleanUrls": true,
   "crons": [{ "path": "/api/sync-beds24", "schedule": "0 4 * * *" }],
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/le-domaine-chateau-latour-segur", "destination": "/", "permanent": true },
+    { "source": "/le-chateau-latour-segur", "destination": "/", "permanent": true },
+    { "source": "/les-chambres-dhotes-en-suite-avec-jacuzzi", "destination": "/", "permanent": true },
+    { "source": "/le-spa-au-chateau-latour-segur", "destination": "/", "permanent": true },
+    { "source": "/reservez-une-chambre-d-hote", "destination": "/", "permanent": true },
+    { "source": "/contactez-nous", "destination": "/", "permanent": true },
+    { "source": "/suite-bois-au-chateau-latour-segur", "destination": "/suites/bois", "permanent": true },
+    { "source": "/offre-saint-valentin", "destination": "/guides/week-end-amoureux-saint-emilion-jacuzzi-privatif", "permanent": true },
+    { "source": "/cartes-cadeau", "destination": "/cartes-cadeaux", "permanent": true },
+    { "source": "/en/home-english", "destination": "/en", "permanent": true }
+  ],
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "X-Content-Type-Options", "value": "nosniff" },

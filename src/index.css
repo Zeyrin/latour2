@@ -345,6 +345,10 @@ em{font-weight:300}
 .dates-fieldset{margin-bottom:28px}
 .dates-summary{min-height:24px;margin-top:12px;font-size:16px;font-weight:300;color:var(--wine)}
 .dates-summary strong{font-weight:400}
+.dates-total{margin:6px 0 0;font-size:16px;font-weight:400;color:var(--wine)}
+.booking-trust{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:14px 0 4px;font-size:14px;color:var(--wine)}
+.booking-trust>span,.booking-trust>a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.booking-trust a{color:inherit;text-decoration:none}.booking-trust a strong{font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .dates-error{color:#9b2c1c;font-weight:400}
 .dates-note{font-size:13px;line-height:1.5;font-weight:300;font-style:italic;color:#71685c;margin-top:4px}
 .form-field textarea{resize:vertical;line-height:1.5;min-height:88px;max-height:240px}
@@ -536,12 +540,15 @@ em{font-weight:300}
 .suite-features li{position:relative;padding-left:22px;font-size:21px;line-height:1.3;color:var(--wine)}
 .suite-features li:before{content:"";position:absolute;left:0;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .suite-common{font-size:17px;line-height:1.7;font-weight:300;color:var(--stone);max-width:800px}
+.suite-reviews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 32px;max-width:900px}.suite-reviews figure{margin:0;align-self:start;padding-left:18px;border-left:1px solid var(--gold)}.suite-reviews blockquote{margin:0;font-size:18px;line-height:1.55;font-style:italic;color:var(--wine)}.suite-reviews figcaption{margin-top:10px;font-family:var(--sans);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#786252}
+@media (max-width:700px){.suite-reviews{grid-template-columns:1fr;gap:22px}.suite-reviews blockquote{font-size:16.5px}}
 .suite-book{position:sticky;top:110px;align-self:start;padding-left:40px;border-left:1px solid var(--hairline)}
 .suite-book-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;color:var(--wine)}
 .suite-book-price>span{font-size:18px;font-style:italic;font-weight:300;color:var(--stone)}
 .suite-book-price>strong{font-size:54px;line-height:1;font-weight:300;letter-spacing:-1.6px}
 .suite-book-min{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--stone);margin-top:10px}
 .suite-book-breakfast{color:var(--wine)}
+.direct-perk,.practical-grid .direct-perk{margin:12px 0 22px;line-height:1.5;font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine)}
 .suite-book .button{width:100%;justify-content:space-between;margin-top:26px;padding-inline:28px}
 .suite-book .suite-note{font-size:15px;line-height:1.55;font-weight:300;color:#74624f;margin:18px 0 18px}
 .suite-book .ancv{margin-bottom:18px}
@@ -767,3 +774,36 @@ em{font-weight:300}
 .consent-note{margin:18px 0 0}
 .consent-note a{color:inherit;text-decoration:underline}
 .home-book-bar{display:none}
+
+/* Crédit développeur, discret, sous le pied de page */
+.dev-credit{margin-top:18px;font-family:var(--sans);font-size:8px;letter-spacing:.5px;color:#71685c;text-align:center}
+.dev-credit a{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.dev-credit a:hover{color:var(--wine)}
+.suite-footer .dev-credit{margin-top:26px;color:#c7ada1}
+.suite-footer .dev-credit a:hover{color:#fff}
+@media (max-width:640px){.dev-credit{font-size:9px}.dev-credit a{display:inline-flex;align-items:center;min-height:44px}.dev-credit{margin-top:6px}}
+
+/* Offre d'hiver (−20 % du dimanche au jeudi) : mentions discrètes, une ligne de texte entre filets, sans encadré ni pastille. */
+.winter-offer{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px;margin:0 0 28px;padding:13px 0;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);font-size:16px;line-height:1.5;font-weight:300;color:#5d4636}
+.winter-offer-name{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine);white-space:nowrap}
+.winter-offer-auto{color:#7a6c5d;font-style:italic}
+.suite-book-offer{margin-top:16px;padding-top:14px;border-top:1px solid var(--hairline)}
+.suite-book-offer-price{display:flex;flex-direction:column;gap:4px;font-size:19px;line-height:1.3;color:var(--wine)}
+.suite-book-offer-terms{margin-top:6px;font-size:14px;line-height:1.5;font-weight:300;color:#74624f}
+.practical-offer{display:block;margin-top:2px;font-size:12px;color:var(--wine)}
+.practical-offer-terms{margin:-10px 0 22px;font-size:14px;line-height:1.5;font-weight:300;color:#74624f}
+.practical-offer-terms strong{font-weight:400;color:var(--wine)}
+.booking-offer-note{margin-top:8px;font-size:14px;line-height:1.5;font-weight:300;color:#5d4636}
+.booking-offer-note strong{font-family:var(--sans);font-size:10px;font-weight:400;letter-spacing:1.4px;text-transform:uppercase;color:var(--wine);margin-right:6px}
+.price-summary .price-offer{color:var(--wine)}
+.price-summary .price-offer dt{display:flex;flex-direction:column;gap:2px}
+.price-summary .price-offer small{font-size:13px;line-height:1.4;color:#7a6c5d}
+.booking-offer-saving{margin:4px 0 0;font-size:15px;line-height:1.5;color:var(--wine)}
+.booking-offer-saving span{display:block;font-size:13px;font-weight:300;color:#7a6c5d}
+.booking-offer-saving.is-none{color:#7a6c5d;font-size:14px;font-weight:300}
+.suite-mobile-offer{font-style:normal;color:var(--wine)}
+@media (max-width:700px){
+  .winter-offer{font-size:15px;margin-bottom:22px;gap:4px}
+  .winter-offer-name{flex-basis:100%}
+}
+.price-summary s{color:#9a8e80;font-size:.9em;margin-right:4px}

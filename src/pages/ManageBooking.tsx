@@ -5,7 +5,7 @@ import { AvailabilityCalendar } from '../components/AvailabilityCalendar'
 import { addDays, freeResource, type AvailabilityBlock } from '../lib/availability'
 import { suites } from '../lib/content'
 import { locales, paths, type Lang } from '../lib/i18n'
-import { MIN_DAYS_BEFORE_ARRIVAL, RATES, breakfastIncluded, formatEuros, isPricedSuite, parisToday, quote } from '../lib/pricing'
+import { MIN_DAYS_BEFORE_ARRIVAL, RATES, breakfastIncluded, formatEuros, isPricedSuite, parisToday, quote, winterOfferText } from '../lib/pricing'
 import { bookingUi, manageUi, payUi } from '../lib/ui'
 import { CallUs, Layout, Summary, type BookingView } from './BookingReturn'
 
@@ -15,6 +15,10 @@ interface ManagedBooking extends BookingView {
   cancelled: boolean
   deadline: string | null
   can_manage: boolean
+  /** Report gratuit possible (après les 24 h, une fois, jusqu'à 7 jours avant l'arrivée). */
+  can_postpone: boolean
+  postpone_until: string
+  postponed: boolean
 }
 
 type Phase = 'loading' | 'not_found' | 'ready'
@@ -37,8 +41,8 @@ function deadlineLabel(iso: string, lang: Lang) {
   return new Intl.DateTimeFormat(locales[lang], { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(iso))
 }
 
-function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
-  booking: ManagedBooking; blocks: AvailabilityBlock[]; token: string; lang: Lang
+function ChangeForm({ booking, blocks, token, lang, postpone, onDone, onBack }: {
+  booking: ManagedBooking; blocks: AvailabilityBlock[]; token: string; lang: Lang; postpone: boolean
   onDone: (booking: ManagedBooking) => void; onBack: () => void
 }) {
   const m = manageUi[lang]
@@ -54,7 +58,8 @@ function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
   const firstBookable = addDays(parisToday(), MIN_DAYS_BEFORE_ARRIVAL)
   const priced = arrival && departure ? quote(suite, arrival, departure, Number(guests), parisToday(), { breakfast: Boolean(booking.breakfast) && !breakfastIncluded(booking.suite) }) : null
   const next = priced && !('error' in priced) ? priced : null
-  const difference = next ? next.total - booking.amount_total : 0
+  // Report : un séjour moins cher n'est pas remboursé (même règle que le serveur).
+  const difference = next ? (postpone ? Math.max(0, next.total - booking.amount_total) : next.total - booking.amount_total) : 0
   const unchanged = suite === booking.suite && arrival === booking.arrival && departure === booking.departure && Number(guests) === booking.guests
   const maxGuests = isPricedSuite(suite) ? RATES[suite].maxGuests : 2
 
@@ -83,9 +88,9 @@ function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
   }
 
   return <form className="manage-change" onSubmit={submit}>
-    <h1>{m.changeTitle}</h1>
-    <p className="manage-intro">{m.changeIntro}</p>
-    <fieldset className="universe-fieldset">
+    <h1>{postpone ? m.postpone : m.changeTitle}</h1>
+    <p className="manage-intro">{postpone ? m.postponeIntro : m.changeIntro}</p>
+    {!postpone && <fieldset className="universe-fieldset">
       <legend>{m.suite}</legend>
       <div className="suite-choices">
         {suites[lang].map((item) => {
@@ -97,7 +102,7 @@ function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
           </label>
         })}
       </div>
-    </fieldset>
+    </fieldset>}
     <fieldset className="universe-fieldset dates-fieldset">
       <legend>{m.dates}</legend>
       <AvailabilityCalendar key={suite} mode="range" resources={[suite]} blocks={blocks} min={firstBookable} arrival={arrival} departure={departure} onChange={(a, d) => { setArrival(a); setDeparture(d); setError('') }} />
@@ -105,17 +110,18 @@ function ChangeForm({ booking, blocks, token, lang, onDone, onBack }: {
         {arrival && <>{t.arrivalOn} <strong>{longDate(arrival, lang)}</strong>{departure && <> · {t.departureOn} <strong>{longDate(departure, lang)}</strong></>}</>}
       </div>
     </fieldset>
-    <div className="form-grid">
+    {!postpone && <div className="form-grid">
       <label className="form-field"><span>{m.guests}</span><input name="guests" type="number" min="1" max={maxGuests} step="1" value={guests} onChange={(event) => { setGuests(event.target.value); setError('') }} required /></label>
-    </div>
+    </div>}
     {next && !unchanged && <dl className="price-summary" aria-label={p.summary}>
       <div><dt>{m.newTotal}</dt><dd>{money(next.total)}</dd></div>
+      {next.discount > 0 && <div className="price-offer"><dt>{winterOfferText(lang).item} · {winterOfferText(lang).nights(next.nightly.filter((night) => night.price < night.full).length)}</dt><dd>{lang === 'fr' ? 'dont' : 'incl.'} −{money(next.discount)}</dd></div>}
       <div><dt>{m.alreadyPaid}</dt><dd>{money(booking.amount_total)}</dd></div>
-      <div className="price-total"><dt>{difference > 0 ? m.toPay : difference < 0 ? m.toRefund : m.noDifference}</dt><dd>{money(Math.abs(difference))}</dd></div>
+      <div className="price-total"><dt>{difference > 0 ? m.toPay : difference < 0 ? m.toRefund : postpone ? m.nothingToPay : m.noDifference}</dt><dd>{money(Math.abs(difference))}</dd></div>
     </dl>}
     <div role="status" className="form-status pay-error">{error}</div>
     <button className="button button-burgundy form-submit" type="submit" disabled={saving || unchanged || !next} aria-busy={saving || undefined}>
-      {saving ? m.saving : difference > 0 ? m.payDifference(money(difference)) : m.confirmChange} <ArrowRight size={17} />
+      {saving ? m.saving : difference > 0 ? m.payDifference(money(difference)) : postpone ? m.confirmPostpone : m.confirmChange} <ArrowRight size={17} />
     </button>
     <button type="button" className="text-link" onClick={onBack}>{m.back} <ArrowRight size={16} /></button>
   </form>
@@ -205,9 +211,9 @@ function Manage({ lang }: { lang: Lang }) {
     </Layout>
   )
 
-  if (mode === 'change' && booking.can_manage) return (
-    <Layout lang={lang} page="manageBooking" title={m.changeTitle} head={referrer}>
-      <ChangeForm booking={booking} blocks={blocks} token={token} lang={lang}
+  if (mode === 'change' && (booking.can_manage || booking.can_postpone)) return (
+    <Layout lang={lang} page="manageBooking" title={booking.can_manage ? m.changeTitle : m.postpone} head={referrer}>
+      <ChangeForm booking={booking} blocks={blocks} token={token} lang={lang} postpone={!booking.can_manage}
         onBack={() => setMode('view')}
         onDone={(updated) => { setBooking(updated); setNotice('changed'); setMode('view'); void load(token); window.scrollTo(0, 0) }} />
       <CallUs lang={lang} />
@@ -232,11 +238,16 @@ function Manage({ lang }: { lang: Lang }) {
             <button type="button" className="text-link" onClick={() => { setMode('view'); setError('') }}>{m.keep} <ArrowRight size={16} /></button>
           </div>
           : <>
-            <p className="manage-deadline">{m.until(deadlineLabel(booking.deadline, lang))}</p>
+            <p className="manage-deadline">{m.until(deadlineLabel(booking.deadline, lang))}{booking.postpone_until >= parisToday() && <> {m.thenPostpone(longDate(booking.postpone_until, lang))}</>}</p>
             <button type="button" className="button button-burgundy" onClick={() => { setMode('change'); setNotice(null) }}>{m.modify} <ArrowRight size={17} /></button>
             <button type="button" className="text-link" onClick={() => setMode('cancel')}>{m.cancel} <ArrowRight size={16} /></button>
           </>
-        : <p className="manage-deadline">{m.closed}</p>}
+        : booking.can_postpone
+          ? <>
+            <p className="manage-deadline">{m.postponeUntil(longDate(booking.postpone_until, lang))}</p>
+            <button type="button" className="button button-burgundy" onClick={() => { setMode('change'); setNotice(null) }}>{m.postpone} <ArrowRight size={17} /></button>
+          </>
+          : <p className="manage-deadline">{booking.postponed ? m.postponed : m.closed}</p>}
       <CallUs lang={lang} />
     </Layout>
   )

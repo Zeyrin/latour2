@@ -9,11 +9,14 @@
 //     Si les dates ont été prises pendant ce paiement, le supplément est remboursé automatiquement et l'ancienne
 //     réservation reste valable : le client ne perd jamais sa réservation d'origine.
 //   - le délai de 24 h part du paiement initial ; une modification ne le prolonge pas.
+//   - report gratuit (après les 24 h) : une fois, mêmes suite et nombre de personnes, jusqu'à 7 jours avant l'arrivée
+//     (POSTPONE_DAYS_BEFORE_ARRIVAL). Plus cher : le client paie la différence ; moins cher : rien n'est remboursé
+//     (le total garde le montant payé). Le report est « utilisé » dès qu'une modification est enregistrée après les 24 h.
 //
 // Clé Stripe : en plus de « Checkout Sessions : écriture », il faut « Refunds : écriture » (remboursements).
 
 import type Stripe from 'stripe'
-import { CURRENCY, breakfastIncluded, manageDeadline, parisToday, quote, type QuoteError } from '../../src/lib/pricing.js'
+import { CURRENCY, breakfastIncluded, manageDeadline, parisToday, postponeLastDay, postponeUsed, quote, type QuoteError } from '../../src/lib/pricing.js'
 import { cancelInBeds24, paymentIntentId, updateInBeds24 } from './bookings.js'
 import { sendGuestManageEmail, sendOwnerManageAlert } from './email.js'
 import { getStripe } from './stripe.js'
@@ -32,6 +35,14 @@ export function canManage(booking: BookingRow, now = new Date()) {
   return booking.status === 'paid' && !booking.cancelled_at && Boolean(booking.paid_at) && now < manageDeadline(booking.paid_at!)
 }
 
+/** Report gratuit possible : après les 24 h, pas encore utilisé, au plus tard 7 jours avant l'arrivée. */
+export function canPostpone(booking: BookingRow, now = new Date()) {
+  return booking.status === 'paid' && !booking.cancelled_at && Boolean(booking.paid_at)
+    && now >= manageDeadline(booking.paid_at!)
+    && !postponeUsed(booking.paid_at, booking.changed_at)
+    && parisToday(now) <= postponeLastDay(booking.arrival)
+}
+
 /** Ce que voit le client sur la page « Gérer ma réservation » (aucune coordonnée). */
 export function manageView(booking: BookingRow) {
   const { status, suite, arrival, departure, nights, guests, amount_total, currency, lang, cancelled_at } = booking
@@ -42,6 +53,9 @@ export function manageView(booking: BookingRow) {
     cancelled: Boolean(cancelled_at),
     deadline: booking.paid_at ? manageDeadline(booking.paid_at).toISOString() : null,
     can_manage: canManage(booking),
+    can_postpone: canPostpone(booking),
+    postpone_until: postponeLastDay(arrival),
+    postponed: postponeUsed(booking.paid_at, booking.changed_at),
   }
 }
 
@@ -76,7 +90,7 @@ async function runRefunds(orders: RefundOrder[], bookingId: string) {
 
 const sum = (orders: { amount: number }[]) => orders.reduce((total, order) => total + order.amount, 0)
 
-export type ManageError = 'not_found' | 'deadline' | 'status' | 'unavailable' | 'same' | 'stale' | 'refund' | 'payment' | QuoteError
+export type ManageError = 'not_found' | 'deadline' | 'status' | 'unavailable' | 'same' | 'stale' | 'refund' | 'payment' | 'dates_only' | QuoteError
 
 /** Annulation par le client : remboursement intégral, puis dates libérées (site et Beds24). */
 export async function cancelByGuest(booking: BookingRow): Promise<{ booking: BookingRow } | { error: ManageError }> {
@@ -128,18 +142,22 @@ async function afterChange(booking: BookingRow, previous: Previous, refunds: Ref
  */
 export async function changeByGuest(booking: BookingRow, change: ChangeRequest, origin: string):
   Promise<{ booking: BookingRow } | { url: string } | { error: ManageError }> {
-  if (!canManage(booking)) return { error: booking.status === 'paid' && !booking.cancelled_at ? 'deadline' : 'status' }
+  const postpone = !canManage(booking) && canPostpone(booking)
+  if (!canManage(booking) && !postpone) return { error: booking.status === 'paid' && !booking.cancelled_at ? 'deadline' : 'status' }
   const priced = quote(change.suite, String(change.arrival ?? ''), String(change.departure ?? ''), Number(change.guests), parisToday(), { breakfast: paidBreakfast(booking) })
   if ('error' in priced) return { error: priced.error }
   if (priced.suite === booking.suite && priced.arrival === booking.arrival && priced.departure === booking.departure && priced.guests === booking.guests) return { error: 'same' }
+  if (postpone && (priced.suite !== booking.suite || priced.guests !== booking.guests)) return { error: 'dates_only' }
   if (!await rpc<boolean>('change_available', { p_id: booking.id, p_suite: priced.suite, p_arrival: priced.arrival, p_departure: priced.departure })) return { error: 'unavailable' }
 
-  const difference = priced.total - booking.amount_total
+  // Report : un séjour moins cher n'est pas remboursé, le total garde le montant payé.
+  const total = postpone ? Math.max(priced.total, booking.amount_total) : priced.total
+  const difference = total - booking.amount_total
   if (difference <= 0) {
     const previous = previousOf(booking)
     const result = await rpc<{ ok: boolean; error?: ManageError; booking?: BookingRow; refunds?: RefundOrder[] }>('apply_booking_change', {
       p_id: booking.id, p_expected_amount: booking.amount_total, p_suite: priced.suite, p_arrival: priced.arrival, p_departure: priced.departure,
-      p_nights: priced.nights, p_guests: priced.guests, p_amount_total: priced.total, p_payment: null,
+      p_nights: priced.nights, p_guests: priced.guests, p_amount_total: total, p_payment: null,
     })
     if (!result.ok || !result.booking) return { error: result.error ?? 'status' }
     await afterChange(result.booking, previous, result.refunds ?? [], 0)
@@ -153,7 +171,7 @@ export async function changeByGuest(booking: BookingRow, change: ChangeRequest, 
     ? `Nouveau séjour : du ${fmt(priced.arrival)} au ${fmt(priced.departure)} · ${priced.nights} nuit${priced.nights > 1 ? 's' : ''} · ${priced.guests} pers.`
     : `New stay: ${fmt(priced.arrival)} to ${fmt(priced.departure)} · ${priced.nights} night${priced.nights > 1 ? 's' : ''} · ${priced.guests} guest${priced.guests > 1 ? 's' : ''}`
   const metadata = {
-    kind: 'change', booking_id: booking.id, from_amount: String(booking.amount_total), amount_total: String(priced.total),
+    kind: 'change', booking_id: booking.id, from_amount: String(booking.amount_total), amount_total: String(total),
     suite: priced.suite, arrival: priced.arrival, departure: priced.departure, nights: String(priced.nights), guests: String(priced.guests),
   }
   const manageUrl = `${origin}${MANAGE_PATHS[lang]}?t=${booking.manage_token}`

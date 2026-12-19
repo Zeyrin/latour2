@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { Brand, ChateauSketch } from './components/Brand'
+import { DevCredit } from './components/DevCredit'
 import { Modal } from './components/Modal'
 import { Picture } from './components/Picture'
 import { BookingForm } from './components/BookingForm'
@@ -14,7 +15,7 @@ import { SuitesShowcase } from './components/SuitesShowcase'
 import { PracticalInfo } from './components/PracticalInfo'
 import { faqItems } from './lib/faq'
 import { GIFT_URL, SITE_URL, SPA_URL, spaUrl, contact, ratingLabel, escapes, galleryPhotos, suiteCommon, suitePhotos, suites, universes, type SuiteId, type GalleryFilter, type GalleryPhoto, type Universe, type UniverseId } from './lib/content'
-import { LangContext, paths, suitePaths, type Lang } from './lib/i18n'
+import { LangContext, locales, paths, suitePaths, type Lang } from './lib/i18n'
 import { RATES, formatEuros } from './lib/pricing'
 import { ui } from './lib/ui'
 import { readBookingLink, type BookingLink } from './lib/deeplink'
@@ -86,10 +87,11 @@ function establishment(lang: Lang) {
     address: { '@type': 'PostalAddress', streetAddress: '1 lieu-dit Latour', postalCode: '33570', addressLocality: 'Lussac', addressRegion: 'Gironde', addressCountry: 'FR' },
     hasMap: contact.map,
     areaServed: ['Saint-Émilion', 'Lussac', 'Libourne', 'Bordeaux'],
-    priceRange: '€€€',
+    // Fourchette réelle des nuits (tarifs de lib/pricing.ts) plutôt que « €€€ ».
+    priceRange: `${formatEuros(Math.min(...Object.values(RATES).map((rate) => rate.night)), locales[lang])} – ${formatEuros(Math.max(...Object.values(RATES).map((rate) => rate.night)), locales[lang])}`,
     numberOfRooms: 5,
-    sameAs: ['https://www.instagram.com/chateaulatoursegur/', 'https://www.facebook.com/chateaulatoursegur', SPA_URL],
-    amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Spa', value: true }, { '@type': 'LocationFeatureSpecification', name: ui[lang].jsonLdMeeting, value: true }, ...suiteCommon[lang].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true }))],
+    sameAs: ['https://www.instagram.com/chateaulatoursegur/', 'https://www.facebook.com/chateaulatoursegur', 'https://www.tripadvisor.fr/Hotel_Review-g1219485-d3479394-Reviews-Chateau_Latour_Segur_Suites_Spa-Lussac_Gironde_Nouvelle_Aquitaine.html', SPA_URL],
+    amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Spa', value: true }, { '@type': 'LocationFeatureSpecification', name: ui[lang].jsonLdMeeting, value: true }, { '@type': 'LocationFeatureSpecification', name: lang === 'fr' ? 'Bain à remous privé dans la suite' : 'Private in-suite hot tub', value: true }, { '@type': 'LocationFeatureSpecification', name: 'Sauna', value: true }, ...suiteCommon[lang].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true }))],
     // Les fiches suites décrivent chaque chambre en détail (pages/Suite.tsx).
     containsPlace: suites[lang].map((suite) => ({ '@type': 'HotelRoom', '@id': `${SITE_URL}${suitePaths(suite.id)[lang]}#suite`, name: suite.label, url: `${SITE_URL}${suitePaths(suite.id)[lang]}` })),
     makesOffer: suites[lang].map((suite) => ({ '@type': 'Offer', itemOffered: { '@id': `${SITE_URL}${suitePaths(suite.id)[lang]}#suite` }, priceSpecification: { '@type': 'UnitPriceSpecification', price: RATES[suite.id].night / 100, priceCurrency: 'EUR', unitText: lang === 'fr' ? 'nuit' : 'night' } })),
@@ -230,7 +232,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
             <p className="hero-title">{t.heroTitle[0]}<br /><em>{t.heroTitle[1]}</em></p>
             <p className="hero-subtitle">{t.heroSubtitle[0]}{' '}<br />{t.heroSubtitle[1]}</p>
             <p className="hero-rating"><Star size={12} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />{ratingLabel(lang)}</p>
-            <a href="#univers" className="hero-discover">{t.heroDiscover} <ArrowDown size={15} strokeWidth={1.5} /></a>
+            <a href="#les-suites" className="hero-discover">{t.heroDiscover(formatEuros(Math.min(...Object.values(RATES).map((rate) => rate.night)), locales[lang]))} <ArrowDown size={15} strokeWidth={1.5} /></a>
           </motion.div>
           <div className="hero-bottom">
             <span className="hero-location"><MapPin size={14} strokeWidth={1.25} />{t.heroLocation}</span>
@@ -305,7 +307,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
         <div className="footer-column"><h3>{t.footerHouse}</h3><a href="#domaine">{t.menuLinks.domaine}</a><a href="#les-suites">{t.menuLinks.suites}</a>{spaLink('footer-external', t.menuLinks.spa, 'footer')}<Link to={eventsPaths[lang]}>{t.menuLinks.evenements}</Link></div>
         <div className="footer-column"><h3>{t.footerMoments}</h3><a href="#echappees">{t.menuLinks.echappees}</a><a href={GIFT_URL} {...externalProps(t.footerGift)}>{t.footerGift}</a><a href="#galerie">{t.menuLinks.galerie}</a><a href="#infos">{t.menuLinks.infos}</a><Link to={guidesIndexPaths[lang]}>{t.guidesLink}</Link><button onClick={() => book('suites')}>{t.footerPlan}</button></div>
         <div className="footer-column footer-contact"><h3>{t.footerContact}</h3><address>{contact.address}<br />{contact.locality}</address><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a><a className="footer-email" href={`mailto:${contact.email}`}>{contact.email}</a><a href={contact.map} target="_blank" rel="noopener noreferrer" className="footer-map">{t.directions} <ArrowUpRight size={14} /></a></div>
-      </div><div className="footer-bottom page-width"><p>© {new Date().getFullYear()} Château Latour Ségur Suites & Spa</p><div><Link to={paths.legal[lang]}>{t.legal}</Link><Link to={paths.privacy[lang]}>{t.privacy}</Link><Link to={paths.home[other]} hrefLang={other} lang={other}>{t.switchLang}</Link></div><a className="instagram-link" href="https://www.instagram.com/chateaulatoursegur/" target="_blank" rel="noopener noreferrer" aria-label={t.instagramLabel}><Instagram size={17} strokeWidth={1.2} /><span>{t.instagramText}</span><ArrowUpRight size={13} /></a></div></footer>
+      </div><div className="footer-bottom page-width"><p>© {new Date().getFullYear()} Château Latour Ségur Suites & Spa</p><div><Link to={paths.legal[lang]}>{t.legal}</Link><Link to={paths.privacy[lang]}>{t.privacy}</Link><Link to={paths.home[other]} hrefLang={other} lang={other}>{t.switchLang}</Link></div><a className="instagram-link" href="https://www.instagram.com/chateaulatoursegur/" target="_blank" rel="noopener noreferrer" aria-label={t.instagramLabel}><Instagram size={17} strokeWidth={1.2} /><span>{t.instagramText}</span><ArrowUpRight size={13} /></a></div><DevCredit lang={lang} className="page-width" /></footer>
 
       {menuOpen && <Modal title={t.menuTitle} onClose={() => setMenuOpen(false)} className="mobile-menu"><Brand sketch /><p className="eyebrow">{t.menuWelcome}</p><nav aria-label={t.mobileNav}>{([['domaine', t.menuLinks.domaine], ['les-suites', t.menuLinks.suites], ['spa', t.menuLinks.spa], ['evenements', t.menuLinks.evenements], ['echappees', t.menuLinks.echappees], ['galerie', t.menuLinks.galerie], ['infos', t.menuLinks.infos]] as const).map(([id, text], index) => <button key={id} onClick={() => navigateFromMenu(id)}><span>0{index + 1}</span>{text}<ArrowUpRight size={18} strokeWidth={1.2} /></button>)}<a href={GIFT_URL} {...externalProps(t.footerGift)} onClick={() => setMenuOpen(false)}><span>08</span>{t.footerGift}<ArrowUpRight size={18} strokeWidth={1.2} /></a></nav><button className="button button-burgundy" onClick={() => book('suites')}>{t.cta} <ArrowUpRight size={17} /></button><a className="mobile-menu-phone" href={`tel:${contact.phoneLink}`}>{contact.phone}</a><Link className="mobile-menu-lang" to={paths.home[other]} hrefLang={other} lang={other} onClick={() => setMenuOpen(false)}><Globe size={15} strokeWidth={1.25} />{t.switchLang}</Link></Modal>}
 

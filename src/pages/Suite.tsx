@@ -3,13 +3,16 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, Globe, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
+import { DevCredit } from '../components/DevCredit'
 import { BookingForm } from '../components/BookingForm'
 import { Modal } from '../components/Modal'
 import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
-import { GIFT_URL, SITE_URL, spaUrl, contact, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
+import { GIFT_URL, SITE_URL, contact, guestReviews, ratingLabel, suiteCommon, suiteDetails, suiteIds, suitePhotos, suites, type SuiteId } from '../lib/content'
 import { LangContext, locales, paths, suitePaths, type Lang } from '../lib/i18n'
-import { MIN_NIGHTS, RATES, breakfastIncluded, formatEuros } from '../lib/pricing'
+import { DIRECT_PERK_LINE, MIN_NIGHTS, RATES, breakfastIncluded, formatEuros, offerPrice, winterOfferText } from '../lib/pricing'
+import { useWinterOffer } from '../lib/winterOffer'
+import { track } from '../lib/track'
 import { ui } from '../lib/ui'
 import { guidesIndexPaths } from '../lib/guides'
 import { readBookingLink, type BookingLink } from '../lib/deeplink'
@@ -81,13 +84,16 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
   const rate = RATES[id]
   const price = p.fromPerNight(formatEuros(rate.night, locales[lang]))
   const minNights = rate.minNights ?? MIN_NIGHTS
+  const offerOn = useWinterOffer()
+  const offer = winterOfferText(lang)
   const [booking, setBooking] = useState(false)
   const [link, setLink] = useState<BookingLink | null>(null)
   const [photoIndex, setPhotoIndex] = useState<number | null>(null)
   const [slideIndex, setSlideIndex] = useState(0)
   const trackRef = useRef<HTMLDivElement>(null)
   const showPhoto = (step: number) => setPhotoIndex((current) => current === null ? null : (current + step + photos.length) % photos.length)
-  const newWindow = (text: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${text} ${t.newWindow}` })
+
+  useEffect(() => { track('suite_view', { suite: id, lang }) }, [id, lang])
 
   // Lien « /suites/eau?reserver&arrivee=…&depart=…&personnes=2 » : ouvre la réservation pré-remplie.
   useEffect(() => {
@@ -180,16 +186,22 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
               <ul className="suite-features">{detail.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
               <h2 className="suite-subheading">{p.common}</h2>
               <p className="suite-common">{suiteCommon[lang].map((item) => rate.breakfastIncluded && /petit-déjeuner|breakfast/i.test(item) ? p.breakfastOffered : item).join(' · ')}</p>
+              <h2 className="suite-subheading">{p.reviews}</h2>
+              <div className="suite-reviews">{guestReviews[lang].map((review) => <figure key={review.quote}><blockquote>{lang === 'fr' ? `«\u00a0${review.quote}\u00a0»` : `“${review.quote}”`}</blockquote><figcaption>{review.author} · {review.date}{review.translated ? ` · ${review.translated}` : ''}</figcaption></figure>)}</div>
             </div>
             <aside className="suite-book" aria-label={p.book}>
               <p className="suite-book-price"><span>{p.from}</span><strong>{formatEuros(rate.night, locales[lang])}</strong><span>{p.perNight}</span></p>
+              {offerOn && <div className="suite-book-offer">
+                <p className="suite-book-offer-price"><span className="winter-offer-name">{offer.name}</span>{p.offerNight(formatEuros(offerPrice(rate.night), locales[lang]))}</p>
+                <p className="suite-book-offer-terms">{offer.terms} {offer.auto}</p>
+              </div>}
               {rate.breakfastIncluded && <p className="suite-book-min suite-book-breakfast">{p.breakfastOffered}</p>}
               {minNights > 1 && <p className="suite-book-min">{p.minNights(minNights)}</p>}
               <p className="suite-rating"><Star size={12} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />{ratingLabel(lang)}</p>
               <button className="button button-burgundy" onClick={() => setBooking(true)}>{p.book} <ArrowRight size={17} /></button>
+              <p className="direct-perk">{DIRECT_PERK_LINE[lang]}</p>
               <p className="suite-note">{p.note}</p>
               <p className="ancv"><img src="/images/ancv.svg" alt="ANCV" width="45" height="25" loading="lazy" />{t.ancv}</p>
-              <a className="suite-spa-link" href={spaUrl('fiche-suite', lang)} {...newWindow(p.spa)}>{p.spa}<ArrowUpRight size={15} strokeWidth={1.25} /></a>
             </aside>
           </section>
 
@@ -199,7 +211,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
           </nav>
         </main>
 
-        <aside className="suite-mobile-bar" aria-label={p.bookShort}><span><strong>{label}</strong>{price}</span><button className="button button-burgundy" onClick={() => setBooking(true)}>{p.bookShort}</button></aside>
+        <aside className="suite-mobile-bar" aria-label={p.bookShort}><span><strong>{label}</strong>{price}{offerOn && <em className="suite-mobile-offer">{p.offerMobile}</em>}</span><button className="button button-burgundy" onClick={() => setBooking(true)}>{p.bookShort}</button></aside>
 
         <footer className="suite-footer">
           <div className="page-width">
@@ -207,6 +219,7 @@ export function SuitePage({ id, lang = 'fr' }: { id: SuiteId; lang?: Lang }) {
             <address>{contact.address}, {contact.locality}<br /><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a> · <a href={`mailto:${contact.email}`}>{contact.email}</a></address>
             <div className="suite-footer-links"><Link to={paths.home[lang]}>{t.homeKeywordLink}</Link><Link to={guidesIndexPaths[lang]}>{t.guidesLink}</Link><a href={GIFT_URL} target="_blank" rel="noopener" aria-label={`${t.footerGift} ${ui[lang].newWindow}`}>{t.footerGift}</a><Link to={paths.legal[lang]}>{t.legal}</Link><Link to={paths.privacy[lang]}>{t.privacy}</Link></div>
           </div>
+          <DevCredit lang={lang} className="page-width" />
         </footer>
 
         {booking && <Modal title={t.bookingModal} onClose={() => { setBooking(false); setLink(null) }} className="content-modal booking-modal"><BookingForm initialUniverse="suites" initialSuite={id} initialArrival={link?.arrival} initialDeparture={link?.departure} initialGuests={link?.guests} /></Modal>}

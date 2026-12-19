@@ -5,8 +5,9 @@ import { Brand } from '../components/Brand'
 import { Seo } from '../components/Seo'
 import { contact, suites } from '../lib/content'
 import { LangContext, locales, paths, type Lang, type PageKey } from '../lib/i18n'
-import { formatEuros } from '../lib/pricing'
+import { formatEuros, stayOffer, winterOfferText } from '../lib/pricing'
 import { bookingUi, payUi } from '../lib/ui'
+import { track } from '../lib/track'
 
 export interface BookingView {
   status: 'pending' | 'paid' | 'expired' | 'cancelled' | 'refunded' | 'conflict'
@@ -45,10 +46,13 @@ export function Summary({ booking, lang }: { booking: BookingView; lang: Lang })
   const p = payUi[lang]
   const t = bookingUi[lang]
   const suite = suites[lang].find((item) => item.id === booking.suite)?.label ?? booking.suite
+  const offer = stayOffer(booking.suite, booking.arrival, booking.departure)
+  const offerText = winterOfferText(lang)
   return <dl className="price-summary" aria-label={p.summary}>
     <div><dt>{suite}</dt><dd>{t.guestsLine}{lang === 'fr' ? ' : ' : ': '}{booking.guests}</dd></div>
     <div><dt>{longDate(booking.arrival, lang)} → {longDate(booking.departure, lang)}</dt><dd>{t.nightsCount(booking.nights)}</dd></div>
     {booking.breakfast && <div><dt>{p.breakfast}</dt><dd>{p.breakfastIncluded}</dd></div>}
+    {offer.discount > 0 && <div className="price-offer"><dt>{offerText.item} · {offerText.nights(offer.nights)}</dt><dd>{p.offerSaved(formatEuros(offer.discount, locales[lang]))}</dd></div>}
     <div className="price-total"><dt>{booking.status === 'paid' || booking.status === 'conflict' ? p.paid : p.total}</dt><dd>{formatEuros(booking.amount_total, locales[lang])}</dd></div>
   </dl>
 }
@@ -87,6 +91,14 @@ function Confirmed({ lang }: { lang: Lang }) {
 
   const booking = state.phase === 'done' ? state.booking : null
   const paid = booking?.status === 'paid'
+
+  // Statistiques : une seule fois par paiement, même si la page est rechargée.
+  useEffect(() => {
+    if (!paid || !booking) return
+    const key = `rybbit-paid-${new URLSearchParams(window.location.search).get('session_id')}`
+    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1') } catch { /* stockage indisponible */ }
+    track('booking_paid', { suite: booking.suite, nights: booking.nights, guests: booking.guests, amount: Math.round(booking.amount_total / 100), lang })
+  }, [paid, booking, lang])
   // Une fois la vérification terminée, chaque cas a son propre titre (rien n'affiche « confirmée » à tort).
   const [eyebrow, title, text] = state.phase === 'error' ? [p.failedEyebrow, p.failedTitle, p.failedText]
     : !booking ? [p.checkingEyebrow, p.checkingTitle, p.checkingText]
@@ -116,6 +128,8 @@ function Confirmed({ lang }: { lang: Lang }) {
 function Cancelled({ lang }: { lang: Lang }) {
   const p = payUi[lang]
   const [booking, setBooking] = useState<BookingView | null>(null)
+
+  useEffect(() => { track('checkout_cancel', { lang }) }, [lang])
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('booking')

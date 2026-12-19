@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Globe, Phone } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Brand } from '../components/Brand'
+import { DevCredit } from '../components/DevCredit'
 import { Picture } from '../components/Picture'
 import { Seo } from '../components/Seo'
 import { GIFT_URL, SITE_URL, contact } from '../lib/content'
@@ -10,6 +11,7 @@ import { guidesIndexPaths } from '../lib/guides'
 import { LangContext, paths, type Lang } from '../lib/i18n'
 import { parisToday } from '../lib/pricing'
 import { ui } from '../lib/ui'
+import { track } from '../lib/track'
 import '../events.css'
 
 const FORM_ID = 'devis'
@@ -65,6 +67,7 @@ function QuoteForm({ lang }: { lang: Lang }) {
         }),
       })
       if (!response.ok) throw new Error(String(response.status))
+      track('quote_sent', { type, participants: Number(field('participants')) || 0, lang })
       setStatus('sent')
     } catch (cause) {
       setStatus('idle')
@@ -225,6 +228,7 @@ export function EventsPage({ lang = 'fr' }: { lang?: Lang }) {
             <address>{contact.address}, {contact.locality}<br /><a href={`tel:${contact.phoneLink}`}>{contact.phone}</a> · <a href={`mailto:${contact.email}`}>{contact.email}</a></address>
             <div className="suite-footer-links"><Link to={paths.home[lang]}>{u.homeKeywordLink}</Link><Link to={guidesIndexPaths[lang]}>{u.guidesLink}</Link><a href={GIFT_URL} target="_blank" rel="noopener" aria-label={`${u.footerGift} ${ui[lang].newWindow}`}>{u.footerGift}</a><Link to={paths.legal[lang]}>{u.legal}</Link><Link to={paths.privacy[lang]}>{u.privacy}</Link></div>
           </div>
+          <DevCredit lang={lang} className="page-width" />
         </footer>
       </div>
     </LangContext.Provider>

@@ -1,67 +1,121 @@
-/* Page « Cartes cadeaux » : même cadre que les guides. Photos sans coins arrondis. */
-.gift-page .guide-cover{height:clamp(300px,56vh,620px)}
+/* Page « Cartes cadeaux » : même cadre que les guides, mise en page portée par les photos. Pas de coins arrondis. */
 
-/* Cartes cadeaux à valeur */
-.gift-vouchers{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start;padding-block:64px 40px}
+/* Ouverture : photo plein écran, seulement le titre dessus */
+.gift-hero{position:relative;height:clamp(420px,calc(84svh - 74px),760px);overflow:hidden;background:#2a1a12;color:var(--cream)}
+.gift-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gift-hero:after{content:'';position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(to top,#1d110bc4,#1d110b00)}
+.gift-hero-title{position:absolute;left:0;right:0;bottom:clamp(34px,6vh,64px);z-index:1}
+.gift-hero-title .eyebrow{color:#efe2cf;margin-bottom:14px}
+.gift-hero-title h1{font-size:clamp(52px,7.4vw,116px);line-height:.98;font-weight:300;letter-spacing:-.03em;color:var(--cream);text-wrap:balance}
+.gift-hero-title h1 em{font-style:italic}
+
+.gift-intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:12px 64px;align-items:end;padding-block:26px 10px}
+.gift-intro .suite-breadcrumb{grid-column:1/-1}
+.gift-intro .guide-lead{margin-top:0;font-size:clamp(20px,1.6vw,24px)}
+.gift-jump{display:flex;justify-content:flex-end;gap:28px;border-bottom:1px solid var(--wine);padding-bottom:12px}
+.gift-jump a{display:inline-flex;align-items:center;gap:8px;font-family:var(--sans);font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--wine);padding-block:8px}
+.gift-jump a:hover svg{transform:translateY(2px)}
+.gift-jump svg{transition:transform .3s}
+
 .gift-page h2{font-size:clamp(34px,3.4vw,50px);line-height:1.05;letter-spacing:-1.3px;font-weight:300;color:var(--wine);text-wrap:balance}
 .gift-page h2 em{font-style:italic}
-.gift-vouchers-copy p,.gift-section-heading p{font-size:18px;line-height:1.6;font-weight:300;color:#5d5650;margin-top:16px;max-width:520px}
-.gift-voucher-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--wine)}
-.gift-voucher-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:28px;align-items:center;padding:22px 0;border-bottom:1px solid var(--hairline)}
-.gift-voucher-name{font-size:28px;line-height:1.15;letter-spacing:-.5px;font-weight:300;color:var(--wine)}
-.gift-voucher-name small{display:block;font-size:16px;line-height:1.5;letter-spacing:0;color:#5d5650;margin-top:6px}
-.gift-price{font-size:30px;line-height:1;font-weight:300;color:var(--wine);white-space:nowrap}
+.gift-page section[id]{scroll-margin-top:90px}
+
+/* Cartes cadeaux à valeur : photo et liste côte à côte */
+.gift-vouchers{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:center;padding-block:56px 24px}
+.gift-vouchers-image{margin:0;aspect-ratio:5/4;overflow:hidden;background:#e7e0d6}
+.gift-vouchers-image img,.gift-how-image img{width:100%;height:100%;object-fit:cover}
+.gift-vouchers-copy>p,.gift-section-heading p{font-size:18px;line-height:1.6;font-weight:300;color:#5d5650;margin-top:14px;max-width:520px}
+.gift-voucher-list{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--wine)}
+.gift-voucher-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--hairline)}
+.gift-voucher-name{font-size:27px;line-height:1.15;letter-spacing:-.5px;font-weight:300;color:var(--wine)}
+.gift-voucher-name small{display:block;font-size:15.5px;line-height:1.5;letter-spacing:0;color:#5d5650;margin-top:5px}
+.gift-price{font-size:28px;line-height:1;font-weight:300;color:var(--wine);white-space:nowrap}
 .gift-price small{font-family:var(--sans);font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--stone)}
 .gift-voucher-list .button{min-height:46px;padding:13px 22px}
 
-/* Séjours et soins */
-.gift-section{padding-block:56px 24px}
-.gift-section-heading{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:end;margin-bottom:30px}
+/* Séjours et soins : grandes photos */
+.gift-section{padding-block:64px 8px}
+.gift-section-heading{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:end;margin-bottom:28px}
 .gift-section-heading p{margin-top:0}
-.gift-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 22px}
-.gift-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.gift-card{display:flex;flex-direction:column;gap:9px}
-.gift-card-image{display:block;aspect-ratio:4/5;overflow:hidden;background:#e7e0d6;margin-bottom:8px}
-.gift-grid-3 .gift-card-image{aspect-ratio:3/2}
+.gift-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 28px}
+.gift-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 22px}
+.gift-card{display:flex;flex-direction:column;gap:8px}
+.gift-card-image{display:block;aspect-ratio:16/10;overflow:hidden;background:#e7e0d6;margin-bottom:10px}
+.gift-grid-3 .gift-card-image{aspect-ratio:4/5}
 .gift-card-image img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
 .gift-card:hover .gift-card-image img{transform:scale(1.04)}
-.gift-card h3{font-size:clamp(24px,2vw,29px);line-height:1.12;letter-spacing:-.6px;font-weight:300;color:var(--wine)}
-.gift-card-text{font-size:16px;line-height:1.55;font-weight:300;color:#5d5650;flex:1}
-.gift-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--hairline)}
-.gift-card .gift-price{font-size:25px}
+.gift-card-title{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.gift-card h3{font-size:clamp(25px,2.1vw,32px);line-height:1.1;letter-spacing:-.6px;font-weight:300;color:var(--wine)}
+.gift-card .gift-price{font-size:clamp(24px,1.9vw,29px)}
+.gift-card-text{font-size:16px;line-height:1.55;font-weight:300;color:#5d5650;max-width:560px}
+.gift-card .text-link{align-self:flex-start;padding-block:6px 0;gap:14px;border-bottom:1px solid var(--gold)}
+.gift-card .text-link:hover{border-color:var(--wine)}
 
-/* Comment ça marche */
-.gift-how{background:#f2ede4;padding:56px 0 64px;margin-top:56px}
-.gift-steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;border-top:1px solid var(--wine)}
-.gift-steps li{padding-top:20px}
-.gift-steps span{font-family:var(--sans);font-size:9px;letter-spacing:1.4px;color:var(--stone)}
-.gift-steps h3{font-size:26px;line-height:1.15;font-weight:300;color:var(--wine);margin:8px 0}
-.gift-steps p{font-size:16.5px;line-height:1.55;font-weight:300;color:#5d5650}
-.gift-terms{font-size:15px;line-height:1.6;font-weight:300;color:#5d5650;margin-top:28px;max-width:820px}
-.gift-how-bottom{display:flex;justify-content:space-between;align-items:end;gap:28px 48px;flex-wrap:wrap;margin-top:36px;padding-top:24px;border-top:1px solid var(--hairline)}
-.gift-how-bottom h3{font-size:26px;line-height:1.15;font-weight:300;color:var(--wine);margin-bottom:8px}
-.gift-how-bottom p{font-size:16.5px;line-height:1.6;font-weight:300;color:#5d5650;max-width:640px}
+/* Comment ça marche : photo et étapes */
+.gift-how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);background:#f2ede4;margin-top:72px}
+.gift-how-image{position:relative;margin:0;min-height:420px;overflow:hidden;background:#e7e0d6}
+.gift-how-image img{position:absolute;inset:0}
+.gift-how-copy{padding:56px max(64px,calc((100vw - 1312px)/2)) 56px 64px}
+.gift-steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--wine)}
+.gift-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--hairline)}
+.gift-steps span{font-family:var(--sans);font-size:10px;letter-spacing:1.4px;color:var(--stone);padding-top:9px}
+.gift-steps h3{font-size:24px;line-height:1.15;font-weight:300;color:var(--wine);margin-bottom:4px}
+.gift-steps p{font-size:16px;line-height:1.55;font-weight:300;color:#5d5650}
+.gift-terms{font-size:14.5px;line-height:1.6;font-weight:300;color:#5d5650;margin-top:18px}
+.gift-how-bottom{margin-top:28px}
+.gift-how-bottom h3{font-size:24px;line-height:1.15;font-weight:300;color:var(--wine);margin-bottom:6px}
+.gift-how-bottom p{font-size:16px;line-height:1.6;font-weight:300;color:#5d5650}
 .gift-how-bottom p a{color:var(--wine);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold)}
-.gift-how-links{display:flex;flex-wrap:wrap;gap:8px 28px}
+.gift-how-links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:10px}
 
 @media(max-width:1100px){
-  .gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .gift-grid .gift-card-image{aspect-ratio:3/2}
+  .gift-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gift-how{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+  .gift-how-copy{padding:48px 44px}
 }
 @media(max-width:900px){
-  .gift-vouchers,.gift-section-heading{grid-template-columns:1fr;gap:20px}
+  .gift-intro,.gift-vouchers,.gift-section-heading{grid-template-columns:1fr;gap:16px}
+  .gift-jump{justify-content:flex-start}
+  .gift-vouchers{gap:28px}
+  .gift-how{grid-template-columns:1fr}
+  .gift-how-image{height:300px}
 }
 @media(max-width:700px){
-  .gift-vouchers{padding-block:38px 16px}
-  .gift-voucher-list li{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:18px 0}
+  .gift-hero{height:min(68svh,560px)}
+  .gift-hero-title{bottom:26px}
+  .gift-hero-title .eyebrow{margin-bottom:8px}
+  .gift-hero-title h1{font-size:48px;letter-spacing:-1.4px}
+  .gift-intro{padding-block:18px 0}
+  .gift-intro .guide-lead{font-size:18px}
+  .gift-jump{gap:22px;padding-bottom:6px}
+  .gift-jump a{font-size:9px;letter-spacing:1.3px}
+  .gift-vouchers{padding-block:36px 8px;gap:22px}
+  .gift-vouchers-image{aspect-ratio:3/2}
+  .gift-voucher-list{margin-top:20px}
+  .gift-voucher-list li{grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;padding:16px 0}
   .gift-voucher-list .button{grid-column:1/-1;justify-content:space-between}
   .gift-voucher-name{font-size:24px}
-  .gift-price{font-size:26px}
-  .gift-section{padding-block:38px 8px}
-  .gift-section-heading{margin-bottom:22px}
-  .gift-grid,.gift-grid-3{grid-template-columns:1fr;gap:34px}
-  .gift-vouchers-copy p,.gift-section-heading p{font-size:17px}
-  .gift-how{padding:40px 0 46px;margin-top:40px}
-  .gift-steps{grid-template-columns:1fr;gap:0}
-  .gift-steps li{padding:18px 0;border-bottom:1px solid var(--hairline)}
+  .gift-price{font-size:25px}
+  .gift-vouchers-copy>p,.gift-section-heading p{font-size:17px}
+  .gift-section{padding-block:40px 0}
+  .gift-section-heading{margin-bottom:20px;gap:10px}
+  /* Offres en bande qu'on fait glisser, la suivante dépasse à droite */
+  .gift-grid,.gift-grid-3{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-22px;padding:0 22px 6px;scroll-padding-inline:22px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .gift-grid::-webkit-scrollbar{display:none}
+  .gift-card{flex:0 0 84%;scroll-snap-align:start}
+  .gift-card-image,.gift-grid-3 .gift-card-image{aspect-ratio:4/5;margin-bottom:6px}
+  .gift-card h3{font-size:25px}
+  .gift-card .gift-price{font-size:23px}
+  .gift-card-text{font-size:15.5px}
+  .gift-how{margin-top:48px}
+  .gift-how-image{height:220px}
+  .gift-how-copy{padding:36px 22px 40px}
+  .gift-steps li{grid-template-columns:34px minmax(0,1fr);padding:14px 0}
+  .gift-steps h3,.gift-how-bottom h3{font-size:22px}
+  .gift-how-links{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:374px){
+  .gift-grid,.gift-grid-3{margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
+  .gift-hero-title h1{font-size:42px}
 }

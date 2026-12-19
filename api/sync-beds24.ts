@@ -9,6 +9,7 @@
 
 import { timingSafeEqual } from 'node:crypto'
 import { ROOMS, retryBeds24Pushes } from './_lib/bookings.js'
+import { sendReviewRequests } from './_lib/reviews.js'
 
 export { ROOMS }
 
@@ -87,6 +88,8 @@ async function sync(request: Request) {
   try {
     // D'abord les réservations payées sur le site qui ne sont pas encore dans Beds24.
     const retried = await retryBeds24Pushes().catch((error) => { console.error('sync-beds24 retry', error); return 0 })
+    // Demandes d'avis aux clients partis hier (n'empêche jamais la synchronisation).
+    const reviews = await sendReviewRequests().catch((error) => { console.error('sync-beds24 reviews', error); return 0 })
     const rooms = await fetchAvailability(token)
     // Ne rien effacer si Beds24 ne renvoie aucune des suites attendues.
     if (!rooms.some((room) => ROOMS[room.roomId])) throw new Error('Beds24 n’a renvoyé aucune des suites attendues')
@@ -97,7 +100,7 @@ async function sync(request: Request) {
       body: JSON.stringify({ blocks }),
     })
     if (!response.ok) throw new Error(`Supabase ${response.status} : ${await response.text()}`)
-    return Response.json({ ok: true, rooms: rooms.length, blocks: blocks.length, retried })
+    return Response.json({ ok: true, rooms: rooms.length, blocks: blocks.length, retried, reviews })
   } catch (error) {
     console.error('sync-beds24', error)
     return Response.json({ error: error instanceof Error ? error.message : 'Erreur inconnue' }, { status: 502 })
