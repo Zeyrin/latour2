@@ -36,13 +36,14 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
 }
 
 /** Le bouton du chapitre ouvre une fiche (`onDiscover`) ou suit un lien (`href`, externe si `external`). */
-function Chapter({ universe, caption, onDiscover, href, external, newWindow }: { universe: Universe; caption: string; onDiscover?: () => void; href?: string; external?: boolean; newWindow: string }) {
+/** `perk` : petite ligne sous le bouton, qui renvoie vers les suites du château. */
+function Chapter({ universe, caption, onDiscover, href, external, newWindow, perk }: { universe: Universe; caption: string; onDiscover?: () => void; href?: string; external?: boolean; newWindow: string; perk?: { text: string; link: string } }) {
   const action = <>{universe.action}<span className="arrow-circle"><ArrowUpRight size={20} strokeWidth={1.25} /></span></>
   return (
     <section className={`chapter chapter-${universe.id}`} id={universe.id} aria-labelledby={`heading-${universe.id}`}>
       <div className="chapter-inner page-width">
         <Reveal className="chapter-visual">
-          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /><span className="image-index">{universe.number} <span>/</span> 03</span></div>
+          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /></div>
           <span className="photo-caption">{universe.art} — {caption}</span>
         </Reveal>
         <Reveal className="chapter-copy" delay={0.12}>
@@ -52,6 +53,7 @@ function Chapter({ universe, caption, onDiscover, href, external, newWindow }: {
           <p>{universe.detail}</p>
           <ul className="chapter-features">{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           {href && !external ? <Link className="text-link" to={href}>{action}</Link> : href ? <a className="text-link" href={href} target="_blank" rel="noopener" aria-label={`${universe.action} ${newWindow}`}>{action}</a> : <button className="text-link" onClick={onDiscover}>{action}</button>}
+          {perk && <p className="chapter-perk">{perk.text} <a href="#les-suites">{perk.link} <ArrowDown size={13} strokeWidth={1.5} aria-hidden="true" /></a></p>}
         </Reveal>
       </div>
     </section>
@@ -184,6 +186,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
       if (lenisRef.current) lenisRef.current.scrollTo(target, { force: true })
       else target.scrollIntoView({ behavior: 'auto' })
       window.history.replaceState(null, '', `#${id}`)
+      // « Tarifs & infos pratiques » : le bloc replié s'ouvre (voir PracticalInfo).
+      if (id === 'infos') window.dispatchEvent(new HashChangeEvent('hashchange'))
     }, 80)
   }
 
@@ -248,10 +252,10 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
               <p className="section-intro">{t.universesIntro[0]}{' '}<br />{t.universesIntro[1]}</p>
             </Reveal>
             <div className="triptych">
-              {langUniverses.map((universe, index) => <Reveal key={universe.id} delay={index * 0.1} className="triptych-reveal"><a href={universe.id === 'spa' ? spaUrl('carte-univers', lang) : `#${universe.id}`} {...(universe.id === 'spa' ? externalProps(`${universe.title.join(' ')} — ${t.spaSite}`) : {})} className={`universe-card universe-${universe.id}`}>
+              {langUniverses.map((universe, index) => <Reveal key={universe.id} delay={index * 0.1} className="triptych-reveal"><a href={`#${universe.id}`} className={`universe-card universe-${universe.id}`}>
                 <Picture name={universe.image} alt={universe.imageAlt} sizes="(max-width: 700px) 100vw, 33vw" />
                 <div className="universe-shade" />
-                <div className="universe-top"><span>{universe.number}</span><span>{universe.art}</span></div>
+                
                 <div className="universe-bottom"><h3>{universe.title[0]}<br /><em>{universe.title[1]}</em></h3><p>{universe.tagline}</p><span className="universe-link">{t.discoverUniverse} <span className="arrow-circle"><ArrowUpRight size={21} strokeWidth={1.2} /></span></span></div>
               </a></Reveal>)}
             </div>
@@ -277,7 +281,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
 
         <div className="chapters">{langUniverses.map((universe) => <Fragment key={universe.id}>
           {universe.id === 'suites' && <SuitesShowcase universe={universe} lang={lang} />}
-          {universe.id === 'spa' && <Chapter universe={universe} caption={t.photoCaption} href={spaUrl('chapitre', lang)} external newWindow={t.newWindow} />}
+          {universe.id === 'spa' && <Chapter universe={universe} caption={t.photoCaption} href={spaUrl('chapitre', lang)} external newWindow={t.newWindow} perk={{ text: t.stayNight, link: t.seeSuites }} />}
           {universe.id === 'evenements' && <Chapter universe={universe} caption={t.photoCaption} href={eventsPaths[lang]} newWindow={t.newWindow} />}
         </Fragment>)}</div>
 

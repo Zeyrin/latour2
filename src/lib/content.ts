@@ -216,7 +216,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 personnes',
       beds: '1 lit king-size Tempur®',
       features: ['Bain à remous pour deux', 'Douche à l’italienne', 'Cheminée à bois', 'Kitchenette', 'Accès au jardin'],
-      seo: { title: 'Suite Eau, nuit en amoureux avec jacuzzi privatif', description: 'Suite de 30 m² pour deux avec bain à remous privé, cheminée et lit Tempur®, pour un week-end en amoureux près de Saint-Émilion.' },
+      seo: { title: 'Suite Eau, love room avec jacuzzi privatif', description: 'Love room de 30 m² pour deux avec jacuzzi privatif, cheminée et lit Tempur®, pour une nuit en amoureux près de Saint-Émilion.' },
     },
     metal: {
       tagline: 'La plus spacieuse, pour se retrouver en famille ou entre amis.',
@@ -240,7 +240,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 personnes',
       beds: '1 lit king-size',
       features: ['Bain à remous privé', 'Cheminée', 'Climatisation', 'Réfrigérateur', 'Télévision'],
-      seo: { title: 'Suite Feu, suite romantique avec jacuzzi et cheminée', description: 'Suite romantique de 36 m² pour deux, avec cheminée et bain à remous privé, au Château Latour Ségur près de Saint-Émilion.' },
+      seo: { title: 'Suite Feu, suite romantique avec jacuzzi et cheminée', description: 'Suite romantique de 36 m² pour deux, esprit love room avec bain à remous privé et cheminée, au Château Latour Ségur près de Saint-Émilion.' },
     },
     bois: {
       tagline: 'Un cottage indépendant, avec son sauna privé.',

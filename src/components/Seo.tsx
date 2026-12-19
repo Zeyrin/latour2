@@ -2,15 +2,20 @@ import type { ReactNode } from 'react'
 import { Head } from 'vite-react-ssg'
 import { SITE_URL } from '../lib/content'
 import { paths, type Lang, type PageKey } from '../lib/i18n'
+import { LangSuggest } from './LangSuggest'
 
 const OG_IMAGE = `${SITE_URL}/images/og.jpg`
 
 /** `page` : une page connue de `paths`, ou directement ses chemins par langue. */
+/** Sur une page française, propose aussi la version anglaise aux navigateurs non francophones (LangSuggest). */
 /** `noindex` : page utile aux visiteurs mais sans intérêt dans Google (retours de paiement). */
 export function Seo({ lang, page, title, description, image = OG_IMAGE, noindex = false, children }: { lang: Lang; page: PageKey | Record<Lang, string>; title: string; description: string; image?: string; noindex?: boolean; children?: ReactNode }) {
   const pagePaths = typeof page === 'string' ? paths[page] : page
   const url = `${SITE_URL}${pagePaths[lang]}`
   return (
+    <>
+    {/* Page française indexée, visiteur non francophone : proposition discrète de la version anglaise. */}
+    {lang === 'fr' && !noindex && pagePaths.en !== pagePaths.fr && <LangSuggest enPath={pagePaths.en} />}
     <Head>
       <html lang={lang} />
       <title>{title}</title>
@@ -37,5 +42,6 @@ export function Seo({ lang, page, title, description, image = OG_IMAGE, noindex 
       <meta name="twitter:image" content={image} />
       {children}
     </Head>
+    </>
   )
 }

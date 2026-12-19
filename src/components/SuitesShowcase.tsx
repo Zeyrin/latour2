@@ -5,7 +5,6 @@ import { suiteDetails, suitePhotos, suites, type Universe } from '../lib/content
 import { suitePaths, type Lang } from '../lib/i18n'
 import { RATES, formatEuros } from '../lib/pricing'
 import { payUi, ui } from '../lib/ui'
-import { WinterOfferBanner } from './WinterOffer'
 
 /**
  * Bloc « Se sentir ailleurs, se sentir chez soi » de l'accueil : le texte des suites et les cinq suites en photo.
@@ -30,15 +29,16 @@ export function SuitesShowcase({ universe, lang }: { universe: Universe; lang: L
     <section className="showcase" id="suites" aria-labelledby="heading-suites">
       <div className="page-width" id="les-suites">
         <div className="showcase-head">
-          <p className="showcase-pill"><span>{universe.number}</span>{universe.label}</p>
-          <h2 id="heading-suites">{universe.heading[0]} <em>{universe.heading[1]}</em></h2>
+          {/* Même en-tête que les chapitres 02 (spa) et 03 (séminaires) : numéro | libellé, titre sur deux lignes, points. */}
+          <div className="chapter-copy showcase-copy">
+            <p className="eyebrow"><span className="chapter-number">{universe.number}</span>{universe.label}</p>
+            <h2 id="heading-suites">{universe.heading[0]}<br /><em>{universe.heading[1]}</em></h2>
+          </div>
           <div className="showcase-intro">
             <p>{universe.description} {universe.detail}</p>
-            <ul>{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
+            <ul className="chapter-features">{universe.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
           </div>
         </div>
-
-        <WinterOfferBanner lang={lang} className="showcase-offer" />
 
         <div className="showcase-track" ref={track} onScroll={onScroll}>
           {list.map((suite, index) => {
