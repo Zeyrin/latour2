@@ -109,8 +109,6 @@ em{font-weight:300}
 .universe-shade{position:absolute;inset:0;background:linear-gradient(180deg,#221d1954 0%,transparent 28%,#251e144a 48%,#261b11ed 100%);transition:opacity .5s}
 .universe-spa .universe-shade{background:linear-gradient(180deg,#28130c66 0%,transparent 25%,#36180f54 48%,#44190ef5 100%)}
 .universe-evenements .universe-shade{background:linear-gradient(180deg,#26251e59 0%,transparent 25%,#322e224d 48%,#302c22ed 100%)}
-.universe-top{position:absolute;top:26px;left:29px;right:29px;display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-size:8px;text-transform:uppercase;letter-spacing:1.5px}
-.universe-top>span:first-child{font-family:Newsreader,Georgia,serif;font-size:18px;font-weight:300;letter-spacing:0}
 .universe-bottom{position:absolute;left:32px;right:32px;bottom:28px;transition:transform .5s}
 .universe-bottom h3{color:#faf6ef;font-size:39px;line-height:1.08;letter-spacing:-.6px}
 .universe-bottom p{font-size:17px;font-weight:300;margin-top:14px;line-height:1.5}
@@ -447,7 +445,6 @@ em{font-weight:300}
   .footer-bottom>div{gap:15px}
   .photo-caption{font-size:7px;letter-spacing:.7px}
   .domain-copy .eyebrow,.host-signature .eyebrow,.chapter-copy .eyebrow{font-size:8px}
-  .universe-top{font-size:8px;letter-spacing:1px}
   .hero-eyebrow{font-size:8px;letter-spacing:.9px;gap:8px}
   .hero-location{font-size:7px;letter-spacing:.8px;max-width:155px}
   .scroll-cue>span:first-child{font-size:7px}

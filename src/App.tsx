@@ -253,7 +253,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
               {langUniverses.map((universe, index) => <Reveal key={universe.id} delay={index * 0.1} className="triptych-reveal"><a href={universe.id === 'spa' ? spaUrl('carte-univers', lang) : `#${universe.id}`} {...(universe.id === 'spa' ? externalProps(`${universe.title.join(' ')} — ${t.spaSite}`) : {})} className={`universe-card universe-${universe.id}`}>
                 <Picture name={universe.image} alt={universe.imageAlt} sizes="(max-width: 700px) 100vw, 33vw" />
                 <div className="universe-shade" />
-                <div className="universe-top"><span>{universe.number}</span><span>{universe.art}</span></div>
+                
                 <div className="universe-bottom"><h3>{universe.title[0]}<br /><em>{universe.title[1]}</em></h3><p>{universe.tagline}</p><span className="universe-link">{t.discoverUniverse} <span className="arrow-circle"><ArrowUpRight size={21} strokeWidth={1.2} /></span></span></div>
               </a></Reveal>)}
             </div>
