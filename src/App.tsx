@@ -43,7 +43,7 @@ function Chapter({ universe, caption, onDiscover, href, external, newWindow, per
     <section className={`chapter chapter-${universe.id}`} id={universe.id} aria-labelledby={`heading-${universe.id}`}>
       <div className="chapter-inner page-width">
         <Reveal className="chapter-visual">
-          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /><span className="image-index">{universe.number} <span>/</span> 03</span></div>
+          <div className="chapter-image-wrap"><Picture name={universe.image} alt={universe.imageAlt} /></div>
           <span className="photo-caption">{universe.art} — {caption}</span>
         </Reveal>
         <Reveal className="chapter-copy" delay={0.12}>
@@ -186,6 +186,8 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
       if (lenisRef.current) lenisRef.current.scrollTo(target, { force: true })
       else target.scrollIntoView({ behavior: 'auto' })
       window.history.replaceState(null, '', `#${id}`)
+      // « Tarifs & infos pratiques » : le bloc replié s'ouvre (voir PracticalInfo).
+      if (id === 'infos') window.dispatchEvent(new HashChangeEvent('hashchange'))
     }, 80)
   }
 
@@ -253,7 +255,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
               {langUniverses.map((universe, index) => <Reveal key={universe.id} delay={index * 0.1} className="triptych-reveal"><a href={`#${universe.id}`} className={`universe-card universe-${universe.id}`}>
                 <Picture name={universe.image} alt={universe.imageAlt} sizes="(max-width: 700px) 100vw, 33vw" />
                 <div className="universe-shade" />
-                <div className="universe-top"><span>{universe.number}</span><span>{universe.art}</span></div>
+                
                 <div className="universe-bottom"><h3>{universe.title[0]}<br /><em>{universe.title[1]}</em></h3><p>{universe.tagline}</p><span className="universe-link">{t.discoverUniverse} <span className="arrow-circle"><ArrowUpRight size={21} strokeWidth={1.2} /></span></span></div>
               </a></Reveal>)}
             </div>

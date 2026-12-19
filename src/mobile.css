@@ -9,7 +9,7 @@
   .eyebrow,.domain-copy .eyebrow,.host-signature .eyebrow,.chapter-copy .eyebrow,.escape-card-content .eyebrow,.interlude-content .eyebrow,.closing-content .eyebrow,.gallery-heading .eyebrow,.detail-body>.eyebrow,
   .booking-content>.eyebrow,.booking-confirmation>.eyebrow,.hero-eyebrow,.hero-discover,.hero-location,.scroll-cue>span:first-child,
   .text-link,.domain-copy>.text-link,.chapter-copy .text-link,.escape-card .text-link,.gift-note .text-link,.booking-confirmation .text-link,
-  .universe-top,.universe-link,.photo-caption,.image-index,.lang-switch,.menu-toggle,
+  .universe-top,.universe-link,.photo-caption,.lang-switch,.menu-toggle,
   .footer-column h3,.footer-map,.footer-bottom,.footer-bottom button,.footer-bottom>div a,.instagram-link,
   .detail-body>.button,.booking-confirmation .button,.copy-button,.mobile-menu .button,.form-submit,
   .universe-fieldset legend,.form-field>span,.choice-number,.calendar-legend,.lightbox-bottom span,.legal-lang,
@@ -22,7 +22,7 @@
   .ancv{font-size:10px!important;letter-spacing:.8px}
 
   /* Les cinq suites (accueil) : pastilles et chiffres à 10 px, compteur assez contrasté. */
-  .showcase-pill,.showcase-intro li,.showcase-tags>span{font-size:10px;letter-spacing:.9px}
+  .showcase-intro li,.showcase-tags>span{font-size:10px;letter-spacing:.9px}
   .showcase-count>span{color:#71685c}
 
   /* Bas de l’accueil plein écran : textes lisibles, sans chevaucher le logo. */
