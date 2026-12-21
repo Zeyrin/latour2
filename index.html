@@ -28,6 +28,12 @@
       if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
         window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js') })
       }
+      // Fenêtre d'installation (Android/Chrome) gardée pour le bouton « Installer l'appli ».
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault()
+        window.__installPrompt = e
+        window.dispatchEvent(new Event('installprompt-ready'))
+      })
     </script>
   </head>
   <body>

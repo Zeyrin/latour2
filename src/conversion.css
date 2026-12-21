@@ -13,3 +13,15 @@
 /* Formulaire : message facultatif replié pour les suites. */
 .form-add-message{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:7px;padding:4px 0;font-family:var(--sans);font-size:9px;letter-spacing:1.3px;text-transform:uppercase;color:var(--wine)}
 .booking-cancellation + .form-grid{margin-top:30px}
+
+/* Bouton « Installer l'appli » (PWA) : discret, dans le pied de page et le menu mobile */
+.install-app{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.install-app .install-app-button{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid var(--wine);color:var(--wine);font-family:var(--sans);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;transition:background .3s,color .3s}
+@media (hover:hover){.install-app .install-app-button:hover{background:var(--wine);color:#f8f6f2}}
+.install-app-ios{max-width:300px;font-size:15px;line-height:1.55;color:#5c5246}
+.install-app-ios svg{display:inline;vertical-align:-2px;color:var(--wine)}
+.install-app-ios strong{font-weight:500;color:var(--wine)}
+.footer-install{margin-top:10px}
+.menu-install{margin-top:18px;align-items:center}
+.menu-install .install-app-ios{text-align:center}
+.suite-install{margin-top:22px}

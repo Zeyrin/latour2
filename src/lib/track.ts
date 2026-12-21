@@ -11,6 +11,7 @@
  * - booking_paid     réservation payée (confirmation) { suite, nights, guests, amount, lang }
  * - lang_suggest     proposition de la version anglaise { action: shown | accepted | dismissed, language? }
  * - quote_sent       demande de devis événement envoyée { type, participants, lang }
+ * - app_install      bouton « Installer l'appli »     { action: click | accepted | dismissed, platform: prompt | ios, lang }
  * Montants en euros. Aucune donnée personnelle (nom, e-mail, téléphone) n'est envoyée.
  */
 type Props = Record<string, string | number>
