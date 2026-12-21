@@ -171,7 +171,7 @@ export const guides: Guide[] = [
           { h2: 'Un programme à deux, sans se presser' },
           { list: [
             'Le premier soir : arrivée au château, une flambée dans la cheminée, un bain.',
-            'Le matin : petit-déjeuner servi au château sur demande, de 8 h 30 à 11 h, puis le village de Saint-Émilion, à une dizaine de kilomètres.',
+            'Le matin : petit-déjeuner au château, de 8 h 30 à 11 h (offert avec la Suite Eau et le Cottage Bois, en option pour les autres suites), puis le village de Saint-Émilion, à une dizaine de kilomètres.',
             'L’après-midi : une visite et une dégustation dans un château viticole, réservées à l’avance.',
             'Le soir : dîner à Saint-Émilion ou à Libourne, puis retour au coin du feu.',
             'Le dernier jour : une balade dans le parc et autour des étangs, puis une séance au spa avant de repartir.',
@@ -204,7 +204,7 @@ export const guides: Guide[] = [
           { h2: 'A plan for two, at your own pace' },
           { list: [
             'First evening: arrive at the château, light the fire, run a bath.',
-            'Morning: breakfast served at the château on request, from 8:30 to 11 am, then the village of Saint-Émilion, about ten kilometres away.',
+            'Morning: breakfast at the château, from 8:30 to 11 am (included with the Water Suite and the Wood Cottage, optional for the other suites), then the village of Saint-Émilion, about ten kilometres away.',
             'Afternoon: a visit and tasting at a wine château, booked ahead.',
             'Evening: dinner in Saint-Émilion or Libourne, then back to the fireside.',
             'Last day: a stroll through the park and around the ponds, then a spa session before you leave.',
