@@ -5,6 +5,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#44190E" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Latour Ségur" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Rybbit : uniquement sur le domaine de production (pas les aperçus Vercel ni le local) -->
@@ -15,6 +21,12 @@
         s.defer = true
         s.setAttribute('data-site-id', '%VITE_RYBBIT_SITE_ID%')
         document.head.appendChild(s)
+      }
+    </script>
+    <!-- Appli installable (PWA) : service worker hors développement local -->
+    <script>
+      if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js') })
       }
     </script>
   </head>
