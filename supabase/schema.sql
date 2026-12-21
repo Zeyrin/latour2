@@ -520,3 +520,68 @@ grant execute on function public.get_booking_by_token(text) to service_role;
 grant execute on function public.change_available(uuid, text, date, date) to service_role;
 grant execute on function public.guest_cancel_booking(uuid) to service_role;
 grant execute on function public.apply_booking_change(uuid, int, text, date, date, int, int, int, jsonb) to service_role;
+
+-- ─── Clients fidèles : bon cadeau à partir d'un total dépensé (api/_lib/loyalty.ts) ───
+-- Section ré-exécutable sans risque.
+-- Total dépensé = somme des montants des réservations payées sur le site (status 'paid', remboursements
+-- et annulations exclus) pour une même adresse e-mail, sans tenir compte des majuscules.
+-- loyalty_rewards garde chaque palier déjà signalé au château : un client n'est signalé qu'une fois par palier,
+-- même si Stripe renvoie l'événement ou si le client modifie sa réservation.
+
+create table if not exists public.loyalty_rewards (
+  email text not null,            -- en minuscules
+  tier int not null check (tier >= 1),
+  threshold int not null,         -- palier en centimes au moment du signalement
+  total int not null,             -- total dépensé (centimes) au moment du signalement
+  booking_id uuid references public.bookings (id) on delete set null,
+  created_at timestamptz not null default now(),
+  primary key (email, tier)
+);
+alter table public.loyalty_rewards enable row level security;
+-- Aucune politique : table privée (adresses des clients).
+
+-- Total dépensé par un client (centimes) et nombre de séjours payés.
+create or replace function public.guest_spending(p_email text)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object('total', coalesce(sum(amount_total), 0), 'stays', count(*))
+  from bookings
+  where lower(email) = lower(trim(p_email)) and status = 'paid';
+$$;
+
+-- Note le palier atteint par le client s'il ne l'a pas encore été.
+-- p_threshold : palier en centimes ; p_repeat : un bon à chaque multiple du palier (sinon un seul bon).
+-- Renvoie {total, stays, tier} si un nouveau palier vient d'être atteint, sinon null.
+create or replace function public.claim_loyalty_reward(p_email text, p_threshold int, p_repeat boolean, p_booking_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  spending jsonb := guest_spending(p_email);
+  total int := (spending->>'total')::int;
+  reached int;
+  inserted int;
+begin
+  if p_threshold is null or p_threshold <= 0 or total < p_threshold then return null; end if;
+  reached := case when p_repeat then total / p_threshold else 1 end;
+  -- Seul le palier le plus haut est signalé (un client qui passe deux paliers d'un coup reçoit une alerte).
+  if exists (select 1 from loyalty_rewards where email = lower(trim(p_email)) and tier >= reached) then return null; end if;
+  insert into loyalty_rewards (email, tier, threshold, total, booking_id)
+    values (lower(trim(p_email)), reached, p_threshold, total, p_booking_id)
+    on conflict do nothing;
+  get diagnostics inserted = row_count;
+  if inserted = 0 then return null; end if;
+  return spending || jsonb_build_object('tier', reached);
+end;
+$$;
+
+revoke all on function public.guest_spending(text) from public, anon, authenticated;
+revoke all on function public.claim_loyalty_reward(text, int, boolean, uuid) from public, anon, authenticated;
+grant execute on function public.guest_spending(text) to service_role;
+grant execute on function public.claim_loyalty_reward(text, int, boolean, uuid) to service_role;

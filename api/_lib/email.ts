@@ -338,6 +338,34 @@ export function sendOwnerBookingAlert(booking: BookingRow, conflict = false) {
   })
 }
 
+/** Alerte au château : un client a atteint le palier de dépenses, il faut lui envoyer un bon cadeau (api/_lib/loyalty.ts). */
+export function sendOwnerLoyaltyAlert(booking: BookingRow, reward: { total: number; stays: number; tier: number }, threshold: number) {
+  const to = ownerTo()
+  if (!to) return
+  const palier = formatEuros(threshold * reward.tier, 'fr-FR')
+  const rows: [string, string][] = [
+    ['Client', booking.name],
+    ['E-mail', booking.email],
+    ['Téléphone', booking.phone ?? '—'],
+    ['Langue', booking.lang === 'en' ? 'anglais' : 'français'],
+    ['Total dépensé', `${formatEuros(reward.total, 'fr-FR')} sur le site`],
+    ['Séjours payés', String(reward.stays)],
+    ['Palier atteint', palier],
+    ['Dernier séjour', `${suiteName(booking.suite)}, du ${formatDate(booking.arrival, 'fr-FR')} au ${formatDate(booking.departure, 'fr-FR')}`],
+  ]
+  const title = `Client fidèle : bon cadeau à envoyer`
+  const intro = `${escape(booking.name)} a dépensé <strong>${escape(formatEuros(reward.total, 'fr-FR'))}</strong> sur le site et vient de passer le palier de ${escape(palier)}. <strong>Envoyez-lui un bon cadeau.</strong>`
+  const outro = `Cette réservation reste annulable 24 h après le paiement : attendez ce délai avant d’envoyer le bon. Répondre à cet e-mail écrit directement au client. Réservation ${escape(booking.id)}.`
+  return send('owner-loyalty', {
+    to,
+    replyTo: booking.email,
+    subject: `🎁 Bon cadeau à envoyer : ${booking.name} (${formatEuros(reward.total, 'fr-FR')} dépensés)`,
+    html: layout(title, intro, rows, outro),
+    text: plain(title, rows, `${booking.name} a dépensé ${formatEuros(reward.total, 'fr-FR')} sur le site et vient de passer le palier de ${palier}. Envoyez-lui un bon cadeau.`, 'Cette réservation reste annulable 24 h après le paiement : attendez ce délai avant d’envoyer le bon.', `Réservation ${booking.id}.`),
+    idempotencyKey: `owner-loyalty/${booking.email.toLowerCase()}/${reward.tier}`,
+  })
+}
+
 export interface RequestFields {
   name: string
   email: string

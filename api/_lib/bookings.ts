@@ -2,6 +2,7 @@
 
 import type Stripe from 'stripe'
 import { sendGuestConfirmation, sendOwnerBookingAlert } from './email.js'
+import { checkLoyalty } from './loyalty.js'
 import { rpc, type BookingRow, type PaidResult } from './supabase.js'
 import { WINTER_OFFER, stayOffer } from '../../src/lib/pricing.js'
 
@@ -50,6 +51,7 @@ export async function recordPaidSession(session: Stripe.Checkout.Session): Promi
     if (result.status === 'paid') {
       await pushToBeds24(result.booking)
       await Promise.all([sendGuestConfirmation(result.booking), sendOwnerBookingAlert(result.booking)])
+      await checkLoyalty(result.booking)
     } else {
       console.error('booking conflict: paiement reçu mais réservation impossible, à rembourser', { id: result.booking.id, reason: result.reason })
       await sendOwnerBookingAlert(result.booking, true)
