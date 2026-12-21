@@ -11,7 +11,7 @@ export const LOYALTY = {
   /** Palier en euros : à partir de ce total dépensé, le client mérite un bon cadeau. */
   thresholdEuros: 1000,
   /** true : un nouveau bon à chaque multiple du palier (1 000, 2 000, 3 000 €…). false : un seul bon par client. */
-  repeat: false,
+  repeat: true,
 }
 
 export interface LoyaltyReward {
