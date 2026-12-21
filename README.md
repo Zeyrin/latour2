@@ -164,6 +164,17 @@ Un e-mail qui échoue ne bloque jamais une réservation ; l'erreur apparaît dan
 
 </details>
 
+<details>
+<summary><b>Bon cadeau aux clients fidèles</b></summary>
+
+Après chaque paiement sur le site, le total payé par le client (même adresse e-mail, réservations remboursées exclues) est recalculé. Quand il passe le palier, `OWNER_EMAIL` reçoit l'alerte « 🎁 Bon cadeau à envoyer » avec les coordonnées du client ; le château envoie le bon lui-même. Une seule alerte par client et par palier.
+
+- Palier et répétition : `LOYALTY` dans `api/_lib/loyalty.ts` (`thresholdEuros` : 1 000 €, `repeat` : un bon à chaque tranche de 1 000 €).
+- Base : section « Clients fidèles » de `supabase/schema.sql` à exécuter une fois dans Supabase (table `loyalty_rewards`). Sans elle, rien n'est envoyé et la réservation n'est pas gênée.
+- Seules les réservations payées sur le site comptent (pas Booking, Airbnb ni Expedia).
+
+</details>
+
 <br>
 
 <p align="center">

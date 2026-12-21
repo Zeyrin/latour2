@@ -19,6 +19,7 @@ import type Stripe from 'stripe'
 import { CURRENCY, breakfastIncluded, manageDeadline, parisToday, postponeLastDay, postponeUsed, quote, type QuoteError } from '../../src/lib/pricing.js'
 import { cancelInBeds24, paymentIntentId, updateInBeds24 } from './bookings.js'
 import { sendGuestManageEmail, sendOwnerManageAlert } from './email.js'
+import { checkLoyalty } from './loyalty.js'
 import { getStripe } from './stripe.js'
 import { rpc, type BookingRow, type Payment, type RefundOrder } from './supabase.js'
 
@@ -230,6 +231,8 @@ export async function applyPaidChange(session: Stripe.Checkout.Session): Promise
     : { ok: false, error: 'amount_mismatch' }
   if (result.ok && result.booking) {
     if (result.changed) await afterChange(result.booking, previousOf(before), result.refunds ?? [], session.amount_total ?? 0)
+    // Le supplément payé compte dans le total dépensé du client.
+    if (result.changed) await checkLoyalty(result.booking)
     return { status: 'changed', booking: result.booking }
   }
   // Modification impossible : on rend le supplément, l'ancienne réservation reste valable.
