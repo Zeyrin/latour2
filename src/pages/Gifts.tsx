@@ -73,7 +73,7 @@ function jsonLd(lang: Lang) {
   }
 }
 
-/** Cartes cadeaux et séjours à offrir (achat sur la boutique Secretbox pour l'instant). */
+/** Bons cadeaux et séjours à offrir (achat sur la boutique Secretbox pour l'instant). */
 export function GiftsPage({ lang = 'fr' }: { lang?: Lang }) {
   const t = giftText[lang]
   const other: Lang = lang === 'fr' ? 'en' : 'fr'

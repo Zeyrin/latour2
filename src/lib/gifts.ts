@@ -2,14 +2,14 @@ import { GIFT_URL } from './content'
 import type { Lang } from './i18n'
 
 /**
- * Page « Cartes cadeaux et séjours à offrir » (/cartes-cadeaux, /en/gift-vouchers).
+ * Page « Bons cadeaux et séjours à offrir » (/bons-cadeaux, /en/gift-vouchers).
  *
  * Pour l'instant, l'achat se fait sur la boutique Secretbox du château (GIFT_URL) : chaque offre renvoie vers
  * sa page Secretbox. Prix et contenus recopiés de Secretbox le 25/11/2026 : les modifier ici s'ils changent là-bas.
- * Janvier 2027 : cartes cadeaux vendues directement sur le site (Stripe), utilisables à la réservation en ligne.
+ * Janvier 2027 : bons cadeaux vendus directement sur le site (Stripe), utilisables à la réservation en ligne.
  */
 
-export const giftPaths: Record<Lang, string> = { fr: '/cartes-cadeaux', en: '/en/gift-vouchers' }
+export const giftPaths: Record<Lang, string> = { fr: '/bons-cadeaux', en: '/en/gift-vouchers' }
 
 const shop = (path: string) => `${GIFT_URL.replace(/\/$/, '')}/${path}`
 
@@ -25,7 +25,7 @@ export interface GiftOffer {
   text: Record<Lang, { title: string; facts: string; includes: string; alt: string }>
 }
 
-/** Cartes cadeaux à valeur : à utiliser pour une nuit, un soin ou un séjour. */
+/** Bons cadeaux à valeur : à utiliser pour une nuit, un soin ou un séjour. */
 export const vouchers: GiftOffer[] = [
   {
     id: 'carte-100',
@@ -33,7 +33,7 @@ export const vouchers: GiftOffer[] = [
     price: 100,
     url: shop('cheques-cadeaux/cheque-cadeau-de-100-euros.html'),
     text: {
-      fr: { title: 'Carte cadeau 100 €', facts: 'Suites et spa', includes: 'À valoir sur une nuit, un soin ou un séjour, en une seule fois.', alt: 'La façade du château et son jardin' },
+      fr: { title: 'Bon cadeau 100 €', facts: 'Suites et spa', includes: 'À valoir sur une nuit, un soin ou un séjour, en une seule fois.', alt: 'La façade du château et son jardin' },
       en: { title: '€100 gift voucher', facts: 'Suites and spa', includes: 'Use it for a night, a treatment or a stay, in a single visit.', alt: 'The château façade and its garden' },
     },
   },
@@ -131,16 +131,16 @@ export const spaGifts: GiftOffer[] = [
 
 export const giftText = {
   fr: {
-    seoTitle: 'Cartes cadeaux séjour et spa à Saint-Émilion | Latour Ségur',
-    seoDescription: 'Offrez une nuit au château, un week-end en amoureux ou un soin au Spa TerreHappy®, près de Saint-Émilion. Carte cadeau valable un an, reçue par e-mail.',
-    eyebrow: 'Cartes cadeaux',
+    seoTitle: 'Bons cadeaux séjour et spa à Saint-Émilion | Latour Ségur',
+    seoDescription: 'Offrez une nuit au château, un week-end en amoureux ou un soin au Spa TerreHappy®, près de Saint-Émilion. Bon cadeau valable un an, reçu par e-mail.',
+    eyebrow: 'Bons cadeaux',
     title: ['Offrir', 'le château.'],
     lead: 'Une nuit au coin du feu, un week-end à deux, une parenthèse au spa. Des cadeaux qui ne se rangent pas dans un placard, valables un an et envoyés par e-mail.',
     coverAlt: 'Le salon Montesquieu décoré pour Noël : sapin, guirlande sur la grande table et bougies allumées devant la cheminée',
     home: 'Accueil',
     jumpLabel: 'Sur cette page',
-    jump: [['#cartes', 'Cartes cadeaux'], ['#sejours', 'Séjours'], ['#spa', 'Spa']] as [string, string][],
-    vouchersTitle: ['Une carte cadeau,', 'pour tout le château.'],
+    jump: [['#cartes', 'Bons cadeaux'], ['#sejours', 'Séjours'], ['#spa', 'Spa']] as [string, string][],
+    vouchersTitle: ['Un bon cadeau,', 'pour tout le château.'],
     vouchersText: 'À valoir sur une nuit dans l’une des cinq suites, un soin ou un séjour. Ils choisissent la date, nous nous occupons du reste.',
     staysTitle: ['Des séjours', 'à offrir.'],
     staysText: 'Le séjour est déjà composé : la suite, les petits-déjeuners et les soins. Il ne reste qu’à choisir la date.',
@@ -150,12 +150,12 @@ export const giftText = {
     give: 'Offrir',
     howTitle: 'Comment ça marche',
     how: [
-      { title: 'Vous choisissez', text: 'Paiement sécurisé sur notre boutique de cartes cadeaux, en quelques minutes.' },
-      { title: 'Vous l’offrez', text: 'La carte arrive par e-mail, ou vous la retirez au château.' },
-      { title: 'Ils réservent', text: 'Par téléphone ou par e-mail avec le numéro de la carte, quand ils le souhaitent dans l’année.' },
+      { title: 'Vous choisissez', text: 'Paiement sécurisé sur notre boutique de bons cadeaux, en quelques minutes.' },
+      { title: 'Vous l’offrez', text: 'Le bon arrive par e-mail, ou vous le retirez au château.' },
+      { title: 'Ils réservent', text: 'Par téléphone ou par e-mail avec le numéro du bon, quand ils le souhaitent dans l’année.' },
     ],
-    terms: 'Valable 365 jours à partir de l’achat, selon les disponibilités. Si le séjour coûte plus que la carte, la différence se règle sur place.',
-    shopNote: 'Achat sur notre boutique de cartes cadeaux Secretbox, dans une nouvelle fenêtre.',
+    terms: 'Valable 365 jours à partir de l’achat, selon les disponibilités. Si le séjour coûte plus que le bon, la différence se règle sur place.',
+    shopNote: 'Achat sur notre boutique de bons cadeaux Secretbox, dans une nouvelle fenêtre.',
     allShop: 'Toute la boutique',
     contactTitle: 'Une idée particulière ?',
     contactText: 'Un montant, une suite précise, un séjour sur mesure : appelez-nous, nous composons le cadeau avec vous.',

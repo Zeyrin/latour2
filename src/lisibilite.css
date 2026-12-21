@@ -1,0 +1,85 @@
+/*
+ * Lisibilité (décembre 2026) : logo aux ailes du château, polices plus grandes sur ordinateur et pied de page plus lisible.
+ * Chargé en dernier. Les règles de taille ne touchent que l'ordinateur et la tablette (min-width:701px) : le mobile garde src/mobile.css.
+ * Le préfixe :root donne la priorité sur les feuilles des pages (guides, cadeaux, événements) quel que soit l'ordre de chargement.
+ */
+
+/* Logo : les ailes du château au-dessus du nom */
+.brand-wings{display:block;width:50px;height:auto;margin-bottom:6px;transition:width .4s,margin .4s}
+/* En-tête réduit au défilement : ailes plus petites pour que le logo reste entier */
+.site-header.is-scrolled .brand-wings{width:34px;margin-bottom:2px}
+.brand-wings-large{width:112px;margin-bottom:14px}
+.preloader .brand-wings{width:150px;margin-bottom:22px}
+.mobile-menu .brand-wings{width:96px;margin-bottom:12px}
+@media(max-width:700px){
+  .brand-wings{width:38px;margin-bottom:4px}
+  .brand-wings-large{width:80px;margin-bottom:10px}
+  .footer-brand .brand-wings-large{width:64px;margin-bottom:8px}
+}
+
+@media(min-width:701px){
+  /* Logo texte */
+  :root .brand-small{font-size:11px}
+  :root .brand-location{font-size:9px;letter-spacing:2px}
+
+  /* Petits libellés en capitales : 8 à 10 px auparavant */
+  :root :is(.eyebrow,.text-link,.button,.suite-back,.lang-switch,.legal-lang,.header-gift,.hero-discover,.hero-rating,.suite-rating,.direct-perk,.suite-book-min,.winter-offer-name,.suite-gallery-all,.suite-subheading,.suite-key-label,.suite-others-facts,.showcase-tags span,.showcase-index,.universe-link,.chapter-features li,.gallery-filters button,.closing-choices>:is(button,a),.practical-suite-label,.practical-breakfast,.practical-suite-meta span,.practical-fold-from,.practical-fold-word,.gift-price small,.gift-jump a,.events-facts li,.quote-types legend,.quote-options legend,.form-field>span,.lang-suggest a,.suite-breadcrumb ol,.suite-footer-links a,.desktop-nav a){font-size:12px}
+  :root .eyebrow{letter-spacing:2px}
+  :root .events-section .eyebrow{font-size:12px}
+  :root .desktop-nav a{letter-spacing:1.4px}
+  :root .suite-reviews figcaption,:root figcaption{font-size:12px}
+
+  /* Légendes décoratives sur les photos : 7 à 8 px auparavant */
+  :root :is(.hero-location,.scroll-cue span,.vertical-caption,.photo-caption,.heritage-mark>span,.host-signature .eyebrow){font-size:10.5px}
+  :root .form-note{font-size:14px}
+
+  /* Pied de page plus grand et plus lisible */
+  :root .site-footer{padding:84px 0 32px}
+  :root .footer-main{gap:64px;padding-bottom:64px}
+  :root .footer-brand .brand-name{font-size:28px}
+  :root .footer-brand .brand-small{font-size:12px}
+  :root .footer-brand .brand-location{font-size:9.5px}
+  :root .footer-brand p{font-size:17px}
+  :root .ancv{font-size:12px!important}
+  :root .footer-column{font-size:18px;gap:14px}
+  :root .footer-column h3{font-size:12.5px;letter-spacing:1.8px;margin-bottom:12px}
+  :root .footer-column .footer-email{font-size:16px}
+  :root .footer-map{font-size:12px}
+  :root .footer-bottom{font-size:13px;padding-top:28px}
+  :root :is(.footer-bottom button,.footer-bottom>div a){font-size:13px}
+  :root .instagram-link{font-size:12px}
+  :root .instagram-link>svg{width:19px;height:19px}
+  :root .dev-credit{font-size:12px;margin-top:22px}
+  :root .suite-footer address{font-size:18px}
+  :root .suite-footer-links{gap:26px}
+}
+
+/* Petits ordinateurs : l'en-tête doit tenir sur une ligne avec des libellés plus grands */
+@media(min-width:1001px) and (max-width:1320px){
+  :root .site-header{padding-inline:32px;gap:16px}
+  :root .desktop-nav{gap:18px}
+  :root .desktop-nav a{font-size:11px;letter-spacing:.9px}
+  :root :is(.header-actions .button,.header-gift,.lang-switch){font-size:11px;letter-spacing:1px}
+  :root .header-actions{gap:12px}
+}
+/* En dessous de 1180 px, « Bons cadeaux » devient l'icône seule (le lien garde son nom pour les lecteurs d'écran) */
+@media(min-width:1001px) and (max-width:1180px){
+  :root .header-gift{padding:0 13px}
+  :root .header-gift span{display:none}
+}
+
+/* Mobile : pied de page un peu plus grand aussi */
+@media(max-width:700px){
+  :root :is(.footer-column h3,.footer-map,.footer-bottom,.footer-bottom button,.footer-bottom>div a,.instagram-link){font-size:11.5px}
+  :root .footer-column{font-size:17px}
+  :root .dev-credit{font-size:11px}
+}
+
+/* Tablette : le pied de page passe sur trois colonnes, on garde des tailles raisonnables */
+@media(min-width:701px) and (max-width:1000px){
+  :root .footer-main{gap:40px}
+  :root .footer-column{font-size:17px}
+}
+
+/* Texte du pied de page un peu plus foncé, pour le contraste */
+.site-footer .footer-column,.site-footer .footer-brand p:not(.ancv):not(.footer-keyword){color:#5a524b}

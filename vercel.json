@@ -11,7 +11,8 @@
     { "source": "/contactez-nous", "destination": "/", "permanent": true },
     { "source": "/suite-bois-au-chateau-latour-segur", "destination": "/suites/bois", "permanent": true },
     { "source": "/offre-saint-valentin", "destination": "/guides/week-end-amoureux-saint-emilion-jacuzzi-privatif", "permanent": true },
-    { "source": "/cartes-cadeau", "destination": "/cartes-cadeaux", "permanent": true },
+    { "source": "/cartes-cadeau", "destination": "/bons-cadeaux", "permanent": true },
+    { "source": "/cartes-cadeaux", "destination": "/bons-cadeaux", "permanent": true },
     { "source": "/en/home-english", "destination": "/en", "permanent": true }
   ],
   "headers": [

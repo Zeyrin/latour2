@@ -1,4 +1,4 @@
-/* Page « Cartes cadeaux » : même cadre que les guides, mise en page portée par les photos. Pas de coins arrondis. */
+/* Page « Bons cadeaux » : même cadre que les guides, mise en page portée par les photos. Pas de coins arrondis. */
 
 /* Ouverture : photo plein écran, seulement le titre dessus */
 .gift-hero{position:relative;height:clamp(420px,calc(84svh - 74px),760px);overflow:hidden;background:#2a1a12;color:var(--cream)}
@@ -21,7 +21,7 @@
 .gift-page h2 em{font-style:italic}
 .gift-page section[id]{scroll-margin-top:90px}
 
-/* Cartes cadeaux à valeur : photo et liste côte à côte */
+/* Bons cadeaux à valeur : photo et liste côte à côte */
 .gift-vouchers{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:56px;align-items:center;padding-block:56px 24px}
 .gift-vouchers-image{margin:0;aspect-ratio:5/4;overflow:hidden;background:#e7e0d6}
 .gift-vouchers-image img,.gift-how-image img{width:100%;height:100%;object-fit:cover}

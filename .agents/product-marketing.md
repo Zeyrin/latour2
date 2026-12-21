@@ -11,7 +11,7 @@
 **What it does:** Corinne et André accueillent des couples (et quelques familles) dans les dépendances d'un château historique, au milieu des vignes de Lussac-Saint-Émilion. Chaque suite a sa cheminée et, sauf le Cottage Bois (sauna), un bain à remous privé. Le Spa TerreHappy® (piscine chauffée, hammam, soins) est sur place, ainsi que des salles voûtées pour séminaires et réceptions.
 **Product category:** « chambre d'hôtes Saint-Émilion », « chambre avec jacuzzi privatif près de Bordeaux », « week-end en amoureux Saint-Émilion », « dormir dans un château ».
 **Product type:** hébergement touristique indépendant (chambres d'hôtes, 5 unités) + spa + événements.
-**Business model:** nuitées vendues en direct sur le site (Stripe, paiement total à la réservation) et via les OTA (Booking, Airbnb, Expedia, synchronisées par Beds24). Cartes cadeaux sur Secretbox (Stripe prévu en janvier 2027). Séminaires et réceptions sur devis.
+**Business model:** nuitées vendues en direct sur le site (Stripe, paiement total à la réservation) et via les OTA (Booking, Airbnb, Expedia, synchronisées par Beds24). Bons cadeaux sur Secretbox (Stripe prévu en janvier 2027). Séminaires et réceptions sur devis.
 
 | Suite | Pers. | Nuit | Min. | Particularité |
 |---|---|---|---|---|
@@ -31,7 +31,7 @@ Petit-déjeuner 18 €/pers./nuit (offert avec Eau et Bois). Taxe de séjour 1,1
 - Marquer une occasion (anniversaire, demande, Saint-Valentin) dans un lieu qui sort de l'ordinaire.
 - Se couper du quotidien deux jours : bain chaud, feu de bois, aucun programme.
 - Loger confortablement pendant une visite des châteaux viticoles de Saint-Émilion.
-- Offrir un séjour (carte cadeau).
+- Offrir un séjour (bon cadeau).
 
 ## Problems & Pain Points
 **Core problem:** trouver une adresse à la fois romantique, privée et authentique autour de Saint-Émilion ; l'offre est soit des hôtels chers dans le village, soit des locations sans âme.
@@ -113,7 +113,7 @@ Petit-déjeuner 18 €/pers./nuit (offert avec Eau et Bois). Taxe de séjour 1,1
 
 ## Goals
 **Business goal:** augmenter la part de réservations directes (sans commission OTA), surtout en basse saison (novembre à mars, en semaine).
-**Conversion action:** réservation payée sur le site (événement Rybbit `booking_paid`). Secondaires : demande de devis séminaire (`quote_sent`), achat de carte cadeau (clic sortant Secretbox).
+**Conversion action:** réservation payée sur le site (événement Rybbit `booking_paid`). Secondaires : demande de devis séminaire (`quote_sent`), achat de bon cadeau (clic sortant Secretbox).
 **Current metrics (2026-11-06 → 2026-12-11):** ~22 sessions/jour, 3 réservations directes le premier mois, 77 % des visites sortent depuis l'accueil, ~160 clics sortants vers spaterrehappy.fr, environ la moitié des impressions Google viennent de la confusion avec le vin « Château Latour ». Entonnoirs Rybbit actifs depuis le 2026-12-11.
 
 ## Learnings

@@ -10,8 +10,8 @@ import type { UniverseId } from '../lib/content'
 import { GIFT_URL } from '../lib/content'
 import './MomentNotice.css'
 
-/** Lien discret vers les cartes cadeaux, sous l'encart « rester pour la nuit ». */
-const GIFT_LINE: Record<Lang, [string, string]> = { fr: ['Ou l’offrir à Noël :', 'les cartes cadeaux'], en: ['Or give it for Christmas:', 'gift vouchers'] }
+/** Lien discret vers les bons cadeaux, sous l'encart « rester pour la nuit ». */
+const GIFT_LINE: Record<Lang, [string, string]> = { fr: ['Ou l’offrir à Noël :', 'les bons cadeaux'], en: ['Or give it for Christmas:', 'gift vouchers'] }
 
 const storageKey = `moment-dismissed:${moment.id}`
 
