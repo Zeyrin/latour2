@@ -216,7 +216,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 personnes',
       beds: '1 lit king-size Tempur®',
       features: ['Bain à remous pour deux', 'Douche à l’italienne', 'Cheminée à bois', 'Kitchenette', 'Accès au jardin'],
-      seo: { title: 'Suite Eau, love room avec jacuzzi privatif', description: 'Love room de 30 m² pour deux avec jacuzzi privatif, cheminée et lit Tempur®, pour une nuit en amoureux près de Saint-Émilion.' },
+      seo: { title: 'Suite Eau, love room avec jacuzzi privatif', description: 'Love room de 30 m² pour deux, jacuzzi privatif, cheminée et petit-déjeuner offert, en amoureux près de Saint-Émilion.' },
     },
     metal: {
       tagline: 'La plus spacieuse, pour se retrouver en famille ou entre amis.',
@@ -252,7 +252,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 personnes',
       beds: '1 lit king-size',
       features: ['Sauna privé', 'Cottage indépendant', 'Cheminée', 'Terrasse sur le jardin', 'Climatisation'],
-      seo: { title: 'Cottage Bois, cottage avec sauna privatif', description: 'Cottage indépendant de 28 m² pour deux, avec sauna privé, cheminée et terrasse sur le jardin, au Château Latour Ségur.' },
+      seo: { title: 'Cottage Bois, cottage avec sauna privatif', description: 'Cottage indépendant de 28 m² pour deux, avec sauna privé, cheminée, terrasse et petit-déjeuner offert, au Château Latour Ségur.' },
     },
   },
   en: {
@@ -278,7 +278,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 guests',
       beds: '1 king-size Tempur® bed',
       features: ['Hot tub for two', 'Walk-in shower', 'Wood fireplace', 'Kitchenette', 'Garden access'],
-      seo: { title: 'Water Suite, romantic room with private hot tub', description: 'A 30 m² suite for two with a private hot tub, fireplace and Tempur® bed, for a romantic break near Saint-Émilion.' },
+      seo: { title: 'Water Suite, romantic room with hot tub', description: 'A 30 m² suite for two with a private hot tub, fireplace and breakfast included, for a romantic break near Saint-Émilion.' },
     },
     metal: {
       tagline: 'Our most spacious, for families or friends.',
@@ -314,7 +314,7 @@ export const suiteDetails: Record<Lang, Record<SuiteId, SuiteDetail>> = {
       guests: '2 guests',
       beds: '1 king-size bed',
       features: ['Private sauna', 'Self-contained cottage', 'Fireplace', 'Garden terrace', 'Air conditioning'],
-      seo: { title: 'Wood Cottage, cottage with private sauna', description: 'A self-contained 28 m² cottage for two with a private sauna, a fireplace and garden terrace, at Château Latour Ségur.' },
+      seo: { title: 'Wood Cottage, cottage with private sauna', description: 'A self-contained 28 m² cottage for two with a private sauna, fireplace, garden terrace and breakfast included.' },
     },
   },
 }
