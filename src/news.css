@@ -1,0 +1,53 @@
+/* Rubrique « Actualités » : aperçu sur l'accueil (#actualites) et page /actualites. Photos sans arrondi, texte sous l'image. */
+.news-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.news-heading .text-link{white-space:nowrap;padding-block:6px}
+.news-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px}
+.news-card{display:flex;flex-direction:column;color:var(--wine)}
+.news-card-image{aspect-ratio:4/3;overflow:hidden;background:#e7e0d6;margin-bottom:18px}
+.news-card-image img{width:100%;height:100%;object-fit:cover;border-radius:0}
+.news-card :is(h2,h3){font-size:clamp(23px,1.9vw,29px);line-height:1.15;letter-spacing:-.5px;font-weight:300;text-wrap:balance}
+.news-card-date{margin-top:8px;font-size:14px;letter-spacing:.4px;color:#8a7d72}
+.news-card-text{margin-top:12px;font-size:17px;line-height:1.55;font-weight:300;color:#5d5650;text-wrap:pretty}
+.news-card-actions{margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.news-card-actions .text-link{padding-block:4px}
+.news-card-instagram{display:inline-flex;color:var(--wine);opacity:.75}
+.news-card-instagram:hover{opacity:1}
+
+.news-instagram{margin-top:64px;padding-top:30px;border-top:1px solid rgba(91,25,39,.14)}
+.news-instagram-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.news-instagram-heading .eyebrow{margin:0}
+.news-instagram-heading h2{font-size:clamp(28px,2.6vw,40px);font-weight:300;letter-spacing:-.8px;color:var(--wine)}
+.news-instagram:has(.instagram-grid) .news-instagram-heading{margin-bottom:22px}
+.news-instagram:not(:has(.instagram-grid)) .news-instagram-heading{margin-bottom:0}
+.news-socials{display:flex;flex-wrap:wrap;gap:10px 26px}
+.news-socials a{display:inline-flex;align-items:center;gap:8px;font-size:16px;color:var(--wine);padding-block:6px;border-bottom:1px solid transparent}
+.news-socials a:hover{border-bottom-color:currentColor}
+.news-socials a svg:last-child{opacity:.6}
+
+.instagram-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.instagram-grid a{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#e7e0d6}
+.instagram-grid img{width:100%;height:100%;object-fit:cover;border-radius:0;transition:transform 1s cubic-bezier(.22,1,.36,1),opacity .3s}
+.instagram-grid a:hover img{transform:scale(1.04);opacity:.92}
+.instagram-video{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.4);color:#fff}
+
+.news-page .guide-hero .news-socials{margin-top:22px}
+.news-page-list{padding-block:48px 70px}
+.news-page-instagram{padding-bottom:90px}
+
+@media(max-width:1000px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.instagram-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+  .news-heading{flex-direction:column;align-items:flex-start;gap:10px}
+  .news-grid{grid-template-columns:1fr;gap:38px}
+  .news-card-image{aspect-ratio:3/2;margin-bottom:14px}
+  .news-card :is(h2,h3){font-size:25px}
+  .news-card-text{font-size:17px}
+  .news-instagram{margin-top:46px}
+  .instagram-grid{gap:4px}
+  /* Accueil mobile : actualités en rangée à faire défiler, pour ne pas allonger la page. */
+  .news-section .news-grid{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-22px;padding-inline:22px;scroll-padding-inline:22px;scrollbar-width:none}
+  .news-section .news-grid::-webkit-scrollbar{display:none}
+  .news-section .news-card{flex:0 0 84%;scroll-snap-align:start}
+  .news-section .news-card-text{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .news-page-list{padding-block:30px 50px}
+  .news-page-instagram{padding-bottom:60px}
+}
