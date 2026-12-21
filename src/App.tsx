@@ -191,7 +191,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
     }, 80)
   }
 
-  /** Liens externes : Spa TerreHappy® (spaterrehappy.fr) et boutique de cartes cadeaux Secretbox. */
+  /** Liens externes : Spa TerreHappy® (spaterrehappy.fr) et boutique de bons cadeaux Secretbox. */
   const externalProps = (label: string) => ({ target: '_blank', rel: 'noopener', 'aria-label': `${label} ${t.newWindow}` })
   const spaLink = (className: string, label: string, placement: string) => <a className={className} href={spaUrl(placement, lang)} {...externalProps(label)}>{label}<ArrowUpRight size={16} strokeWidth={1.25} /></a>
 
@@ -205,7 +205,7 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
         <script type="application/ld+json">{JSON.stringify(jsonLd(lang))}</script>
       </Seo>
       <AnimatePresence>
-        {loading && <motion.div className="preloader" aria-hidden="true" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0.1 : 0.6 }}><ChateauSketch /><Brand /><span className="preloader-line" /></motion.div>}
+        {loading && <motion.div className="preloader" aria-hidden="true" initial={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0.1 : 0.6 }}><Brand sketch /><span className="preloader-line" /></motion.div>}
       </AnimatePresence>
 
       <a href="#univers" className="skip-link">{t.skip}</a>

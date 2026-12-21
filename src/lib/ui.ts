@@ -78,7 +78,7 @@ const fr = {
   ancv: 'Chèques-Vacances ANCV acceptés',
   footerHouse: 'La maison',
   footerMoments: 'Vos instants',
-  footerGift: 'Cartes cadeaux',
+  footerGift: 'Bons cadeaux',
   footerPlan: 'Réserver une suite',
   footerContact: 'Retrouvons-nous',
   directions: 'Itinéraire',
