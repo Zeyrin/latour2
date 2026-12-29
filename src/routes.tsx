@@ -7,6 +7,8 @@ import { ManageBookingEn, ManageBookingFr } from './pages/ManageBooking'
 import { NotFound } from './pages/NotFound'
 import { GuidePage, GuidesIndex } from './pages/Guide'
 import { EventsPage } from './pages/Events'
+import { NewsPage } from './pages/News'
+import { newsPaths } from './lib/news'
 import { eventsPaths } from './lib/events'
 import { GiftsEn, GiftsFr } from './pages/Gifts'
 import { giftPaths } from './lib/gifts'
@@ -23,6 +25,8 @@ export const routes: RouteRecord[] = [
   ]),
   { path: eventsPaths.fr, element: <EventsPage /> },
   { path: eventsPaths.en, element: <EventsPage lang="en" /> },
+  { path: newsPaths.fr, element: <NewsPage /> },
+  { path: newsPaths.en, element: <NewsPage lang="en" /> },
   { path: guidesIndexPaths.fr, element: <GuidesIndex /> },
   { path: guidesIndexPaths.en, element: <GuidesIndex lang="en" /> },
   ...guides.flatMap((guide) => [

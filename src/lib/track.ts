@@ -10,6 +10,9 @@
  * - checkout_cancel  retour de Stripe sans payer      { lang }
  * - booking_paid     réservation payée (confirmation) { suite, nights, guests, amount, lang }
  * - lang_suggest     proposition de la version anglaise { action: shown | accepted | dismissed, language? }
+ * - news_click       clic sur une actualité          { id }
+ * - social_click     lien Instagram / Facebook        { network }
+ * - instagram_post_click  clic sur une photo Instagram
  * - quote_sent       demande de devis événement envoyée { type, participants, lang }
  * Montants en euros. Aucune donnée personnelle (nom, e-mail, téléphone) n'est envoyée.
  */
