@@ -226,6 +226,7 @@ set search_path = public
 as $$
 declare b bookings;
 begin
+  perform lock_booking_suite(p_id);
   select * into b from bookings where id = p_id for update;
   if not found or (b.stripe_session_id is not null and b.stripe_session_id <> p_session_id) then
     return jsonb_build_object('status', 'not_found');
@@ -303,23 +304,44 @@ as $$
 $$;
 
 -- Rattache la session Stripe Checkout créée pour la réservation.
-create or replace function public.attach_stripe_session(p_id uuid, p_session_id text)
+-- Toute mise à jour d'une réservation active prend d'abord le verrou de sa suite (comme create_pending_booking) :
+-- sans lui, une mise à jour et une nouvelle demande sur les mêmes dates s'attendent l'une l'autre (interblocage).
+create or replace function public.lock_booking_suite(p_id uuid)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
+declare s text;
+begin
+  select suite into s from bookings where id = p_id;
+  if s is not null then perform pg_advisory_xact_lock(hashtext('booking:' || s)); end if;
+end;
+$$;
+
+create or replace function public.attach_stripe_session(p_id uuid, p_session_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  perform lock_booking_suite(p_id);
   update bookings set stripe_session_id = p_session_id where id = p_id and stripe_session_id is null;
+end;
 $$;
 
 -- Résultat de l'envoi de la réservation payée vers Beds24 (pour fermer les dates sur Airbnb, Booking…).
 create or replace function public.set_beds24_result(p_id uuid, p_beds24_id text, p_error text)
 returns void
-language sql
+language plpgsql
 security definer
 set search_path = public
 as $$
+begin
+  perform lock_booking_suite(p_id);
   update bookings set beds24_booking_id = coalesce(p_beds24_id, beds24_booking_id), beds24_error = p_error where id = p_id;
+end;
 $$;
 
 -- Lecture d'une réservation par son identifiant (page de confirmation, webhook).
@@ -332,6 +354,7 @@ as $$
   select to_jsonb(b) from bookings b where id = p_id;
 $$;
 
+revoke all on function public.lock_booking_suite(uuid) from public, anon, authenticated;
 revoke all on function public.attach_stripe_session(uuid, text) from public, anon, authenticated;
 revoke all on function public.set_beds24_result(uuid, text, text) from public, anon, authenticated;
 revoke all on function public.get_booking(uuid) from public, anon, authenticated;

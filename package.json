@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:booking": "tsx scripts/booking-e2e.mts",
+    "test:proofs": "tsx scripts/proofs.mts",
     "test:stripe-live": "tsx scripts/booking-stripe-live.mts"
   },
   "dependencies": {

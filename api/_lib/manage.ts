@@ -105,6 +105,16 @@ export async function cancelByGuest(booking: BookingRow): Promise<{ booking: Boo
   const result = await rpc<{ changed: boolean; booking: BookingRow } | null>('guest_cancel_booking', { p_id: booking.id })
   if (!result) return { error: 'not_found' }
   if (result.changed) {
+    // Supplément de modification enregistré pendant l'annulation (webhook arrivé entre-temps) : il est aussi remboursé,
+    // car guest_cancel_booking marque tous les paiements de la réservation comme remboursés.
+    const late = (result.booking.payments ?? [])
+      .filter((payment: Payment) => !orders.some((order) => order.pi === payment.pi))
+      .map((payment: Payment) => ({ pi: payment.pi, amount: payment.amount, key: `cancel/${booking.id}/${payment.pi}` }))
+      .filter((order) => order.amount > 0)
+    if (late.length) {
+      orders.push(...late)
+      failed.push(...await runRefunds(late, booking.id))
+    }
     await cancelInBeds24(result.booking)
     const refunded = sum(orders) - sum(failed)
     await Promise.all([

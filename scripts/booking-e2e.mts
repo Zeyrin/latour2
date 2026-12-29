@@ -783,6 +783,7 @@ try {
     const page2 = await context2.newPage()
     page2.on('pageerror', (error) => pageErrors.push(error.message))
     await page2.goto(`${APP}/reservation/gerer?t=${token}`, { waitUntil: 'networkidle' })
+    assert(!new URL(page2.url()).search.includes(token) && page2.url().endsWith(`#t=${token}`), 'Ancien lien ?t= : secret déplacé après le # (jamais vu par Rybbit)')
     await page2.getByRole('heading', { name: /Votre/ }).waitFor()
     assert((await txt(page2.locator('.manage-deadline'))).includes('gratuitement jusqu’au'), 'Page de gestion : date limite affichée')
     await page2.screenshot({ path: 'artifacts/manage-ordinateur.png', fullPage: true })
@@ -844,6 +845,7 @@ try {
 
     // Annulation dans le navigateur.
     await page2.goto(`${APP}/reservation/gerer?t=${token}`, { waitUntil: 'networkidle' })
+    assert(!new URL(page2.url()).search.includes(token) && page2.url().endsWith(`#t=${token}`), 'Ancien lien ?t= : secret déplacé après le # (jamais vu par Rybbit)')
     await page2.getByRole('button', { name: 'Annuler ma réservation' }).click()
     await page2.screenshot({ path: 'artifacts/manage-annuler-ordinateur.png', fullPage: true })
     const before = refunds.length
