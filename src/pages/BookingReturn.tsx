@@ -8,6 +8,7 @@ import { LangContext, locales, paths, type Lang, type PageKey } from '../lib/i18
 import { formatEuros, stayOffer, winterOfferText } from '../lib/pricing'
 import { bookingUi, payUi } from '../lib/ui'
 import { track } from '../lib/track'
+import { secretParam } from '../lib/secretUrl'
 
 export interface BookingView {
   status: 'pending' | 'paid' | 'expired' | 'cancelled' | 'refunded' | 'conflict'
@@ -67,7 +68,7 @@ function Confirmed({ lang }: { lang: Lang }) {
   const [state, setState] = useState<State>({ phase: 'loading' })
 
   useEffect(() => {
-    const sessionId = new URLSearchParams(window.location.search).get('session_id')
+    const sessionId = secretParam('session_id')
     let active = true
     let timer = 0
     const check = async (attempt: number) => {
@@ -95,7 +96,7 @@ function Confirmed({ lang }: { lang: Lang }) {
   // Statistiques : une seule fois par paiement, même si la page est rechargée.
   useEffect(() => {
     if (!paid || !booking) return
-    const key = `rybbit-paid-${new URLSearchParams(window.location.search).get('session_id')}`
+    const key = `rybbit-paid-${secretParam('session_id')}`
     try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1') } catch { /* stockage indisponible */ }
     track('booking_paid', { suite: booking.suite, nights: booking.nights, guests: booking.guests, amount: Math.round(booking.amount_total / 100), lang })
   }, [paid, booking, lang])
@@ -115,7 +116,7 @@ function Confirmed({ lang }: { lang: Lang }) {
       {paid && <p className="form-note booking-cancellation">{p.cancellation}</p>}
       {paid && booking.manage
         ? <>
-          <Link className="button button-burgundy" to={`${paths.manageBooking[lang]}?t=${booking.manage}`}>{p.manage} <ArrowRight size={17} /></Link>
+          <Link className="button button-burgundy" to={`${paths.manageBooking[lang]}#t=${booking.manage}`}>{p.manage} <ArrowRight size={17} /></Link>
           <Link className="text-link" to={paths.home[lang]}>{p.back} <ArrowRight size={16} /></Link>
         </>
         : <Link className="button button-burgundy" to={paths.home[lang]}>{p.back} <ArrowRight size={17} /></Link>}
@@ -132,7 +133,7 @@ function Cancelled({ lang }: { lang: Lang }) {
   useEffect(() => { track('checkout_cancel', { lang }) }, [lang])
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('booking')
+    const id = secretParam('booking')
     if (!id) return
     let active = true
     fetch('/api/booking-status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking: id }) })

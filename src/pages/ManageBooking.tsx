@@ -8,6 +8,7 @@ import { locales, paths, type Lang } from '../lib/i18n'
 import { MIN_DAYS_BEFORE_ARRIVAL, RATES, breakfastIncluded, formatEuros, isPricedSuite, parisToday, quote, winterOfferText } from '../lib/pricing'
 import { bookingUi, manageUi, payUi } from '../lib/ui'
 import { CallUs, Layout, Summary, type BookingView } from './BookingReturn'
+import { secretParam } from '../lib/secretUrl'
 
 /** Réservation telle que la renvoie api/manage-booking (aucune coordonnée du client). */
 interface ManagedBooking extends BookingView {
@@ -138,7 +139,7 @@ function Manage({ lang }: { lang: Lang }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   // Lu une fois au chargement (la page n'est servie que dans le navigateur, sans le secret dans le HTML).
-  const [token] = useState(() => typeof window === 'undefined' ? '' : new URLSearchParams(window.location.search).get('t') ?? '')
+  const [token] = useState(() => typeof window === 'undefined' ? '' : secretParam('t') ?? '')
   const money = (cents: number) => formatEuros(cents, locales[lang])
 
   async function load(secret: string) {
@@ -152,13 +153,13 @@ function Manage({ lang }: { lang: Lang }) {
 
   useEffect(() => {
     const secret = token
-    const session = new URLSearchParams(window.location.search).get('change')
+    const session = secretParam('change')
     void (async () => {
       try {
         if (!secret) return setPhase('not_found')
         if (session) {
           // Retour de Stripe après le paiement d'un supplément : on applique la modification sans attendre le webhook.
-          window.history.replaceState(null, '', `${window.location.pathname}?t=${secret}`)
+          window.history.replaceState(null, '', `${window.location.pathname}#t=${secret}`)
           const result = await call({ t: secret, action: 'confirm', session })
           if (result.change === 'changed') setNotice('changed')
           if (result.change === 'refused') setNotice('refused')

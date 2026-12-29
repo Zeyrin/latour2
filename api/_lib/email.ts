@@ -27,7 +27,7 @@ const SHARE_HOST = SHARE_URL.replace('https://', '')
 
 /** Lien « Gérer ma réservation » (mêmes chemins que MANAGE_PATHS dans api/_lib/manage.ts). */
 export function manageUrl(booking: BookingRow) {
-  return `${SITE_URL}${booking.lang === 'en' ? '/en/booking/manage' : '/reservation/gerer'}?t=${booking.manage_token}`
+  return `${SITE_URL}${booking.lang === 'en' ? '/en/booking/manage' : '/reservation/gerer'}#t=${booking.manage_token}`
 }
 
 function button(href: string, label: string) {
