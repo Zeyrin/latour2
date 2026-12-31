@@ -199,9 +199,10 @@ function App({ lang = 'fr' }: { lang?: Lang }) {
     <LangContext.Provider value={lang}>
     <MotionConfig reducedMotion="user">
       <Seo lang={lang} page="home" title={t.seoTitle} description={t.seoDescription}>
-        {/* Image d'accueil préchargée sur l'accueil seulement (les fiches suites ne l'affichent pas). */}
-        <link rel="preload" href="/images/domaine.webp" as="image" media="(min-width: 701px)" />
-        <link rel="preload" href="/images/domaine-mobile.webp" as="image" media="(max-width: 700px)" />
+        {/* Pas de <link rel="preload"> pour l'image d'accueil : la génération statique place ces balises
+            avant <meta name="viewport">, le téléphone lit alors media="(min-width: 701px)" avec une largeur
+            de 980 px et télécharge aussi la grande image (327 Ko de trop). Le <picture> du hero, présent
+            dans le HTML avec fetchPriority="high", suffit pour que l'image se charge tout de suite. */}
         <script type="application/ld+json">{JSON.stringify(jsonLd(lang))}</script>
       </Seo>
       <AnimatePresence>
